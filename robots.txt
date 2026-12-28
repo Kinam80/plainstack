@@ -1,0 +1,5 @@
+# Plainstack — robots.txt
+User-agent: *
+Allow: /
+
+Sitemap: https://kinam80.github.io/plainstack/sitemap.xml
