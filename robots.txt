@@ -1,5 +1,0 @@
-# Plainstack — robots.txt
-User-agent: *
-Allow: /
-
-Sitemap: https://plainstack.pages.dev/sitemap.xml
