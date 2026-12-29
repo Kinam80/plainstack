@@ -620,13 +620,13 @@
     return "Plainstack — Sponsor Slot application (top banner)\n\n" +
       "Plan: Site Sponsor — Top banner — $" + sl + "/mo launch price (regular $" + sr + "/mo)\n" +
       "Placement: banner above the directory grid on the home page and all static collection pages\n" +
-      "Slots at launch: 2\n" +
+      "Slots at launch: 1\n" +
       "Brand / tool name: " + $("#spName").value.trim() + "\n" +
       "Destination URL: " + $("#spUrl").value.trim() + "\n" +
       "Banner line: " + $("#spText").value.trim() + "\n" +
       "Contact email: " + $("#spEmail").value.trim() + "\n" +
       campaignLine() +
-      "\nI understand this is a paid sponsorship slot ($" + sl + "/mo launch price) and placements are limited to 2 slots.\n" +
+      "\nI understand this is a paid sponsorship slot ($" + sl + "/mo launch price) and placements are limited to 1 slot.\n" +
       "\nPayment link: please email me a secure payment link for the Sponsor Slot ($" + sl + "/mo).\n";
   }
 
