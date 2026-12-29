@@ -1,30 +1,29 @@
-/* Plainstack — runtime configuration (v1.1 Showcase)
+/* Plainstack — runtime configuration (v1.2)
    ---------------------------------------------------------------------------
-   Everything a non-developer needs to switch on after a Merchant of Record
-   account is approved (see MOR_COMPARISON.md · DEPLOY_CLOUDFLARE.md).
+   Hosted at https://kinam80.github.io/plainstack/ (GitHub Pages, main / root).
 
-   HOW TO GO LIVE WITH REAL CHECKOUT
-   1. Create the Featured ($49/mo) and Sponsor ($299/mo) products in your MoR
-      dashboard (Polar recommended — see MOR_COMPARISON.md).
-   2. Paste the two hosted checkout URLs below.
-   3. Deploy. The buttons switch from "checkout pending" to a real checkout
-      automatically; nothing else in app.js or index.html has to change.
+   LIVE CHECKOUT (Gumroad)
+   The Featured ($49/mo launch, regular $99/mo) and Site Sponsor ($299/mo
+   launch, regular $499/mo) checkout links below are live Gumroad product URLs.
+   While both URLs are set, the paid buttons open secure Gumroad checkout in a
+   new tab and the "Payments launching soon" notice stays hidden.
 
-   While a URL is empty (or still contains REPLACE), clicking a paid button
-   never charges anyone: it validates the form, copies an application draft
-   you can email, and shows a "checkout pending" status.
+   If a URL is emptied (or still contains REPLACE), that plan falls back to
+   application-draft mode: clicking a paid button validates the form, copies an
+   application draft and shows a "launching soon" notice. Nothing else in
+   app.js or index.html has to change.
    --------------------------------------------------------------------------- */
 window.PLAINSTACK_CONFIG = {
   SITE_URL: "https://kinam80.github.io/plainstack",
 
-  /* REPLACE WITH YOUR HOSTED CHECKOUT URLS (leave empty = checkout pending mode) */
-  CHECKOUT_URL_FEATURED: "",   // e.g. "https://buy.polar.sh/REPLACE-featured-49"
-  CHECKOUT_URL_SPONSOR: "",    // e.g. "https://buy.polar.sh/REPLACE-sponsor-299"
+  /* Live Gumroad checkout URLs (leave empty = application-draft fallback) */
+  CHECKOUT_URL_FEATURED: "https://hancum.gumroad.com/l/plainstack-featured",
+  CHECKOUT_URL_SPONSOR: "https://hancum.gumroad.com/l/plainstack-sponsor",
 
   /* Optional: a real inbox for "Open in email app". Empty = opens your mail app with a blank recipient. */
   CONTACT_EMAIL: "",
 
-  /* Prices shown in drafts and the UI (must stay in sync with the plan cards) */
+  /* Prices shown in drafts and the UI (must stay in sync with the plan cards and Gumroad products) */
   PRICES: {
     FEATURED_LAUNCH: 49,
     FEATURED_REGULAR: 99,

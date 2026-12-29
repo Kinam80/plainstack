@@ -14,8 +14,8 @@
     if (!btn) return;
     var stored = null;
     try { stored = localStorage.getItem("plainstack-theme"); } catch (e) {}
-    if (stored === "dark" || stored === "light") root.setAttribute("data-theme", stored);
-    else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) root.setAttribute("data-theme", "dark");
+    if (stored === "light" || stored === "dark") root.setAttribute("data-theme", stored);
+    else root.setAttribute("data-theme", "dark");
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);

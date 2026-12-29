@@ -1,6 +1,6 @@
-/* Plainstack — v1.1 Showcase static directory
+/* Plainstack — v1.2 dark minimal static directory
    No dependencies, no build step. Data comes from ./data/tools.json
-   Runtime settings (checkout URLs, contact email, prices) live in ./config.js */
+   Runtime settings (checkout URLs, contact email, prices) live in the runtime config. */
 (function () {
   "use strict";
 
@@ -281,6 +281,40 @@
     });
   }
 
+  /* ---------------- Checkout availability (visitor-facing copy only) ---------------- */
+  function refreshCheckoutUi() {
+    var featuredOn = isConfigured(CFG.CHECKOUT_URL_FEATURED);
+    var sponsorOn = isConfigured(CFG.CHECKOUT_URL_SPONSOR);
+    var fNote = $("#checkoutNote"), sNote = $("#sponsorCheckoutNote");
+    if (fNote) fNote.hidden = featuredOn;
+    if (sNote) sNote.hidden = sponsorOn;
+    function wireCheckoutLink(btn, url, on) {
+      if (!btn) return;
+      if (on) {
+        btn.setAttribute("href", url);
+        btn.setAttribute("target", "_blank");
+        btn.setAttribute("rel", "noopener noreferrer");
+        btn.setAttribute("data-checkout", "live");
+      } else {
+        btn.setAttribute("href", "#checkout-pending");
+        btn.removeAttribute("target");
+        btn.removeAttribute("rel");
+        btn.setAttribute("data-checkout", "pending");
+      }
+    }
+    wireCheckoutLink($("#featuredCheckout"), CFG.CHECKOUT_URL_FEATURED, featuredOn);
+    wireCheckoutLink($("#sponsorCheckout"), CFG.CHECKOUT_URL_SPONSOR, sponsorOn);
+    var fStatus = $("#featuredStatus"), sStatus = $("#sponsorStatus");
+    if (fStatus) {
+      fStatus.textContent = featuredOn ? "Secure checkout is open." : "Payments launching soon · checkout link by email";
+      fStatus.classList.remove("is-pending");
+    }
+    if (sStatus) {
+      sStatus.textContent = sponsorOn ? "Secure checkout is open." : "Payments launching soon · checkout link by email";
+      sStatus.classList.remove("is-pending");
+    }
+  }
+
   /* ---------------- Modals ---------------- */
   function backdropFor(which) {
     if (which === "detail") return $("#detailBackdrop");
@@ -309,6 +343,7 @@
     backdrop.setAttribute("aria-hidden", "false");
     document.body.classList.add("no-scroll");
     activeModal = which;
+    refreshCheckoutUi();
     var focusTarget = closeTargetFor(which);
     setTimeout(function () { if (focusTarget) focusTarget.focus(); }, 20);
   }
@@ -515,7 +550,10 @@
     var hint = $("#submitHint");
     if (hint) hint.textContent = free
       ? "Free Listing is $0 — no account and no payment needed."
-      : "Featured Spot is a paid placement ($49/mo launch price). Checkout stays pending until a checkout URL is set in config.js.";
+      : (isConfigured(CFG.CHECKOUT_URL_FEATURED)
+          ? "Featured Spot is a paid placement ($49/mo launch price). Secure checkout opens in a new tab."
+          : "Featured Spot is a paid placement ($49/mo launch price). No card is charged today.");
+    refreshCheckoutUi();
   }
 
   function buildSubmitDraft() {
@@ -541,7 +579,7 @@
       "Contact email: " + email + "\n" +
       campaignLine() +
       "\nI confirm the link above is live and is the official site or repository, and that I am authorized to submit this tool.\n" +
-      (featured ? "\nCheckout status: pending — send me the secure payment link for the Featured Spot ($" + fl + "/mo).\n" : "");
+      (featured ? "\nPayment link: please email me a secure checkout link for the Featured Spot ($" + fl + "/mo).\n" : "");
   }
 
   function pendingCheckout(plan, draft, statusEl, mailtoEl, toastPrefix) {
@@ -550,8 +588,7 @@
     copyToClipboard(draft, function () { toast(toastPrefix + " — application draft copied"); }, function () { toast(toastPrefix + " — copy the draft below"); });
     if (mailtoEl) showMailto(mailtoEl, plan === "sponsor" ? "Plainstack Sponsor Slot application — $" + sl + "/mo" : "Plainstack Featured Spot application — $" + fl + "/mo", draft);
     if (statusEl) {
-      var key = plan === "sponsor" ? "CHECKOUT_URL_SPONSOR" : "CHECKOUT_URL_FEATURED";
-      statusEl.textContent = "Checkout pending · set " + key + " in config.js — your application draft is copied and ready to email.";
+      statusEl.textContent = "Payments launching soon — your draft is copied and ready to email.";
       statusEl.classList.add("is-pending");
     }
     var store = plan === "sponsor" ? "pending_sponsor" : "pending_featured";
@@ -559,14 +596,18 @@
     track("checkout_pending_click", { plan: plan });
   }
 
+  function openLiveCheckout(url, plan, statusEl) {
+    var tagged = url;
+    try { tagged = UTM && UTM.toSite ? UTM.toSite(url) : url; } catch (e) {}
+    if (statusEl) { statusEl.textContent = "Opening secure checkout…"; statusEl.classList.remove("is-pending"); }
+    track("checkout_redirect", { plan: plan });
+    window.open(tagged, "_blank", "noopener");
+  }
+
   function runConfiguredCheckout(plan, draft, statusEl, mailtoEl, toastPrefix) {
     var url = checkoutUrlFor(plan);
     if (isConfigured(url)) {
-      var tagged = url;
-      try { tagged = UTM && UTM.toSite ? UTM.toSite(url) : url; } catch (e) {}
-      if (statusEl) { statusEl.textContent = "Opening secure checkout…"; statusEl.classList.remove("is-pending"); }
-      track("checkout_redirect", { plan: plan });
-      window.open(tagged, "_blank", "noopener");
+      openLiveCheckout(url, plan, statusEl);
       return;
     }
     pendingCheckout(plan, draft, statusEl, mailtoEl, toastPrefix);
@@ -586,7 +627,7 @@
       "Contact email: " + $("#spEmail").value.trim() + "\n" +
       campaignLine() +
       "\nI understand this is a paid sponsorship slot ($" + sl + "/mo launch price) and placements are limited to 2 slots.\n" +
-      "\nCheckout status: pending — send me the secure payment link for the Sponsor Slot ($" + sl + "/mo).\n";
+      "\nPayment link: please email me a secure payment link for the Sponsor Slot ($" + sl + "/mo).\n";
   }
 
   /* ---------------- Wiring ---------------- */
@@ -741,9 +782,13 @@
     $("#featuredCheckout").addEventListener("click", function (e) {
       e.preventDefault();
       selectTab("featured");
+      if (isConfigured(CFG.CHECKOUT_URL_FEATURED)) {
+        openLiveCheckout(CFG.CHECKOUT_URL_FEATURED, "featured", $("#featuredStatus"));
+        return;
+      }
       if (!validateSubmit()) { toast("Fix the highlighted fields first"); return; }
       var draft = buildSubmitDraft();
-      runConfiguredCheckout("featured", draft, $("#featuredStatus"), $("#mailtoLink"), "Checkout pending");
+      runConfiguredCheckout("featured", draft, $("#featuredStatus"), $("#mailtoLink"), "Payments launching soon");
     });
     // Sponsor form
     $("#sponsorForm").addEventListener("submit", function (e) {
@@ -756,17 +801,22 @@
     });
     $("#sponsorCheckout").addEventListener("click", function (e) {
       e.preventDefault();
+      refreshCheckoutUi();
+      if (isConfigured(CFG.CHECKOUT_URL_SPONSOR)) {
+        openLiveCheckout(CFG.CHECKOUT_URL_SPONSOR, "sponsor", $("#sponsorStatus"));
+        return;
+      }
       if (!validateSponsor()) { toast("Fix the highlighted fields first"); return; }
       var draft = buildSponsorDraft();
-      runConfiguredCheckout("sponsor", draft, $("#sponsorStatus"), $("#sponsorMailto"), "Checkout pending");
+      runConfiguredCheckout("sponsor", draft, $("#sponsorStatus"), $("#sponsorMailto"), "Payments launching soon");
     });
 
     // Theme toggle
     var root = document.documentElement;
     var stored = null;
     try { stored = localStorage.getItem("plainstack-theme"); } catch (e) {}
-    if (stored === "dark" || stored === "light") root.setAttribute("data-theme", stored);
-    else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) root.setAttribute("data-theme", "dark");
+    if (stored === "light" || stored === "dark") root.setAttribute("data-theme", stored);
+    else root.setAttribute("data-theme", "dark");
     $("#themeToggle").addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
@@ -812,10 +862,9 @@
           if (byId[id]) openDetail(id, false);
         }
       })
-      .catch(function (err) {
-        $("#resultsCount").textContent = "Could not load data/tools.json";
-        $("#toolGrid").innerHTML = '<div class="empty"><h3>Tool data could not be loaded</h3><p>' +
-          esc(err.message) + '</p><p>Serve this folder over HTTP (e.g. <code>python3 -m http.server</code>) so <code>data/tools.json</code> can be fetched.</p></div>';
+      .catch(function () {
+        $("#resultsCount").textContent = "Could not load the directory data";
+        $("#toolGrid").innerHTML = '<div class="empty"><h3>Directory data could not be loaded</h3><p>Please refresh the page or try again in a moment.</p></div>';
       });
   }
 

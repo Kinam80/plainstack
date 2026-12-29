@@ -1,4 +1,4 @@
-# Plainstack — v1.1 Showcase
+# Plainstack — v1.2 (Dark Minimal UI)
 
 A static, no-build directory of verified MCP servers and AI skills for non-developers.
 
@@ -12,19 +12,22 @@ A static, no-build directory of verified MCP servers and AI skills for non-devel
 | `categories/*.html` | Five static SEO collection pages |
 | `data/tools.json` | The tool directory data (52 entries) |
 | `app.js`, `page.js`, `utm.js` | Client-side directory UI, static-page helpers, outbound UTM tagging (no cookies, no requests) |
-| `config.js` | Runtime configuration — checkout URLs, contact email, prices, analytics |
+| `config.js` | Runtime configuration — site URL, live checkout URLs, contact email, prices, analytics |
 | `styles.css`, `favicon.svg`, `og-image.png` | Styling and share assets |
 | `404.html`, `robots.txt`, `sitemap.xml`, `.nojekyll` | GitHub Pages plumbing |
 
-## Checkout mode
+## Checkout
 
-`CHECKOUT_URL_FEATURED`, `CHECKOUT_URL_SPONSOR` and `CONTACT_EMAIL` in `config.js` are intentionally empty:
-paid buttons run in **checkout pending** mode — they validate the form, copy an application draft and show a
-"checkout pending" status. Nothing charges anyone.
+`config.js` holds live Gumroad checkout links for the two paid placements:
 
-To switch on real checkout later, paste the two hosted checkout URLs (e.g. Polar) into `config.js` and deploy again.
+- Featured Spot ($49/mo launch · regular $99/mo): `https://hancum.gumroad.com/l/plainstack-featured`
+- Site Sponsor ($299/mo launch · regular $499/mo): `https://hancum.gumroad.com/l/plainstack-sponsor`
+
+When a checkout URL is set, the matching button in the Submit / Sponsor modal opens Gumroad checkout in a new tab and the
+"Payments launching soon" notice stays hidden. If a URL is emptied, that plan falls back to application-draft mode:
+it validates the form, copies an application draft and shows a "launching soon" notice. Nothing charges anyone in that mode.
 
 ## Hosting
 
-Hosted for free with GitHub Pages from the `main` branch root (`/`).
+Hosted for free with GitHub Pages from the `main` branch root (`/`), served under the `/plainstack/` subpath.
 `_headers` is kept for a future Cloudflare Pages move; GitHub Pages ignores it.
