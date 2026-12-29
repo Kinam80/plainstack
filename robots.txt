@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kinam80.github.io/plainstack/sitemap.xml
+Sitemap: https://plainstack.pages.dev/sitemap.xml

@@ -1,6 +1,6 @@
 /* Plainstack — runtime configuration (v1.2)
    ---------------------------------------------------------------------------
-   Hosted at https://kinam80.github.io/plainstack/ (GitHub Pages, main / root).
+   Hosted at https://plainstack.pages.dev/ (Cloudflare Pages, free tier, static root).
 
    LIVE CHECKOUT (Gumroad)
    The Featured ($49/mo launch, regular $99/mo) and Site Sponsor ($299/mo
@@ -14,7 +14,7 @@
    app.js or index.html has to change.
    --------------------------------------------------------------------------- */
 window.PLAINSTACK_CONFIG = {
-  SITE_URL: "https://kinam80.github.io/plainstack",
+  SITE_URL: "https://plainstack.pages.dev",
 
   /* Live Gumroad checkout URLs (leave empty = application-draft fallback) */
   CHECKOUT_URL_FEATURED: "https://hancum.gumroad.com/l/plainstack-featured",

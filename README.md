@@ -2,7 +2,7 @@
 
 A static, no-build directory of verified MCP servers and AI skills for non-developers.
 
-**Live site:** https://kinam80.github.io/plainstack/
+**Live site:** https://plainstack.pages.dev/
 
 ## What is in this repository
 
@@ -29,5 +29,6 @@ it validates the form, copies an application draft and shows a "launching soon" 
 
 ## Hosting
 
-Hosted for free with GitHub Pages from the `main` branch root (`/`), served under the `/plainstack/` subpath.
-`_headers` is kept for a future Cloudflare Pages move; GitHub Pages ignores it.
+Hosted for free on Cloudflare Pages (Direct Upload of the static root `/`, no build step) at https://plainstack.pages.dev/.
+`_headers` supplies the response headers and CSP on Cloudflare Pages. The repository `main` branch mirrors the deployed files.
+The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept only as a legacy address until it is retired.
