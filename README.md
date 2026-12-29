@@ -13,7 +13,7 @@ A static, no-build directory of verified MCP servers and AI skills for non-devel
 | `data/tools.json` | The tool directory data (52 entries) |
 | `app.js`, `page.js`, `utm.js` | Client-side directory UI, static-page helpers, outbound UTM tagging (no cookies, no requests) |
 | `config.js` | Runtime configuration — site URL, live checkout URLs, contact email, prices, analytics |
-| `styles.css`, `favicon.svg`, `og-image.png` | Styling and share assets |
+| `styles.css`, `favicon.svg`, `og-image-v1.2.png` | Styling and share assets (OG/Twitter card is `og-image-v1.2.png`; `og-image.png` is kept for rollback) |
 | `404.html`, `robots.txt`, `sitemap.xml`, `.nojekyll` | GitHub Pages plumbing |
 
 ## Checkout
