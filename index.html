@@ -825,6 +825,20 @@
 
     <section class="browse" id="browse" aria-label="Tool directory">
       <div class="wrap">
+        <!-- ============ Live placements (GET placements.json) ============
+             Hidden until the API is configured in config.js (PLACEMENTS_API) and
+             returns at least one active Featured / Sponsor placement. When the
+             API is off or unavailable this block stays hidden. -->
+        <div class="placement-zone" id="placementZone" hidden>
+          <div class="sponsor-banner" id="sponsorPlacement" aria-label="Sponsored placement" hidden></div>
+          <div class="featured-placements" id="featuredPlacement" hidden>
+            <div class="featured-head">
+              <span class="showcase-kicker"><span class="star" aria-hidden="true">★</span> Featured placements</span>
+            </div>
+            <div class="featured-grid" id="featuredPlacementGrid"></div>
+          </div>
+        </div>
+
         <div class="toolbar" role="search">
           <div class="search-row">
             <div class="search-field" id="searchField">

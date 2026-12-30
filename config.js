@@ -38,5 +38,16 @@ window.PLAINSTACK_CONFIG = {
   ATTACH_UTM_TO_OUTBOUND: true,
 
   /* null (off) | "plausible" | "cloudflare" — the snippet itself stays commented out in index.html until you enable it. */
-  ANALYTICS: null
+  ANALYTICS: null,
+
+  /* ---------------------------------------------------------------------------
+     LIVE PLACEMENTS (opt-in)
+     Leave PLACEMENTS_API empty (default) and the site stays 100% static:
+     no request is made anywhere and nothing on screen changes.
+     Put the public placements endpoint URL here to switch on live Featured /
+     Sponsor placements. The response contract is in API_CONTRACT.md.
+     --------------------------------------------------------------------------- */
+  PLACEMENTS_API: "https://api.hancum.com/api/plainstack/placements.json",
+  PLACEMENTS_TIMEOUT_MS: 4000,
+  PLACEMENTS_MAX_SPONSORS: 1
 };

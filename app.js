@@ -841,9 +841,282 @@
     renderCategoryChips(); renderClientOptions(); render();
   }
 
+  /* ================================================================
+     Live placements — opt-in Featured cards + Sponsor banner
+     Contract: API_CONTRACT.md (GET placements.json).
+     · Off unless config.js PLACEMENTS_API is set (default "").
+     · Tolerant parser: wrapper keys, featured/sponsor arrays or
+       placements[], field aliases, string dates, active window check.
+     · Any failure (network / timeout / bad JSON / bad schema) leaves
+       the static page untouched and only logs a console warning.
+     · Only whitelisted, escaped fields are rendered. Destination URLs
+       must be https:// — anything else is skipped.
+     ================================================================ */
+  var placementState = {
+    configured: false, status: "off", source: null, count: 0,
+    featured: [], sponsor: null, error: null, updatedAt: null, attempts: 0
+  };
+  var PLACEMENT_WRAPPERS = ["data", "result", "payload", "body", "response", "ads", "placements_data"];
+
+  function placementUrl(v) {
+    if (typeof v !== "string") return null;
+    var t = v.trim();
+    if (!/^https:\/\/\S+$/i.test(t)) return null;
+    try {
+      var u = new URL(t);
+      return (u.protocol === "https:" && u.hostname) ? u.toString() : null;
+    } catch (e) { return null; }
+  }
+  function parsePlacementDate(v) {
+    if (v == null || v === "") return null;
+    var t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(String(v));
+    return isFinite(t) ? t : null;
+  }
+  function clipText(s, n) {
+    s = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+    if (s.length <= n) return s;
+    return s.slice(0, n - 1).trimEnd() + "…";
+  }
+  function safeHex(v) {
+    var s = String(v == null ? "" : v).trim();
+    return /^#[0-9a-fA-F]{6}$/.test(s) ? s : "";
+  }
+  function hashString(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return h || 1;
+  }
+
+  function normalizePlacementRecord(raw, kindHint) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    function pick() {
+      for (var i = 0; i < arguments.length; i++) {
+        var v = raw[arguments[i]];
+        if (typeof v === "string" && v.trim()) return v.trim();
+        if (typeof v === "number" && isFinite(v)) return String(v);
+      }
+      return "";
+    }
+    var kindText = (pick("kind", "type", "placement_type", "tier", "plan") + " " + (kindHint || "")).toLowerCase();
+    var kind = /sponsor/.test(kindText) ? "sponsor" : (/featured/.test(kindText) ? "featured" : "");
+    if (!kind) return null;
+
+    var name = clipText(pick("name", "brand", "title", "tool_name", "brand_name"), kind === "sponsor" ? 40 : 44);
+    var tagline = clipText(pick("tagline", "line", "message", "banner_line", "description", "text"), kind === "sponsor" ? 90 : 120);
+    var url = placementUrl(pick("url", "link", "destination_url", "href", "website"));
+    if (!name || !url) return null;
+
+    var statusRaw = pick("status", "state", "placement_status").toLowerCase();
+    var status = "active";
+    if (raw.active === false || raw.enabled === false) status = "paused";
+    else if (statusRaw) {
+      if (/^(active|enabled|live|on|paid|published|approved|running)$/.test(statusRaw)) status = "active";
+      else status = "paused";
+    }
+    var now = Date.now();
+    var startsRaw = pick("starts_at", "start_at", "starts", "start", "start_date");
+    var endsRaw = pick("ends_at", "end_at", "ends", "end", "end_date");
+    var sMs = parsePlacementDate(startsRaw), eMs = parsePlacementDate(endsRaw);
+    if (sMs != null && now < sMs) status = "paused";
+    if (eMs != null && now >= eMs) status = "paused";
+
+    var posRaw = raw.position != null ? raw.position : (raw.sort != null ? raw.sort : (raw.order != null ? raw.order : null));
+    var position = (typeof posRaw === "number" && isFinite(posRaw)) ? posRaw : (parseInt(posRaw, 10) || (posRaw == null ? 9999 : 0));
+    var idRaw = pick("id", "placement_id", "slot_id", "slug");
+    var id = idRaw ? idRaw.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 48) : "";
+    if (!id) id = kind + "-" + Math.abs(hashString(name + "|" + url)).toString(36);
+
+    return {
+      id: id, kind: kind, status: status, name: name, tagline: tagline, url: url,
+      category: clipText(pick("category", "cat", "workflow_category"), 40),
+      position: position, starts_at: startsRaw || null, ends_at: endsRaw || null,
+      color: safeHex(raw.color != null ? raw.color : raw.accent)
+    };
+  }
+
+  function unwrapPlacementsPayload(raw) {
+    var visited = [];
+    function usable(x) { return Array.isArray(x) || (x && typeof x === "object"); }
+    function find(node, depth) {
+      if (!node || typeof node !== "object" || depth > 4 || visited.indexOf(node) !== -1) return null;
+      visited.push(node);
+      if (Array.isArray(node)) return { list: node };
+      var listKeys = ["placements", "items", "results", "placements_list"];
+      for (var i = 0; i < listKeys.length; i++) {
+        var v = node[listKeys[i]];
+        if (Array.isArray(v)) return { list: v };
+        if (v && typeof v === "object") {
+          var vals = Object.keys(v).map(function (k) { return v[k]; });
+          if (vals.length && vals.every(function (x) { return x && typeof x === "object" && !Array.isArray(x); })) return { list: vals };
+          var nested = find(v, depth + 1);
+          if (nested) return nested;
+        }
+      }
+      if (usable(node.featured) || usable(node.sponsor) || usable(node.sponsors)) return { kindMap: node };
+      for (var j = 0; j < PLACEMENT_WRAPPERS.length; j++) {
+        var w = node[PLACEMENT_WRAPPERS[j]];
+        if (w && typeof w === "object") { var r = find(w, depth + 1); if (r) return r; }
+      }
+      return null;
+    }
+    return find(raw, 0);
+  }
+
+  function collectPlacementRecords(found) {
+    var out = [];
+    if (!found) return null;
+    if (found.list) {
+      found.list.forEach(function (r) {
+        if (!r || typeof r !== "object") return;
+        if (!r.name && !r.brand && !r.title && Array.isArray(r.placements)) {
+          r.placements.forEach(function (x) { out.push(normalizePlacementRecord(x, "")); });
+        } else {
+          out.push(normalizePlacementRecord(r, ""));
+        }
+      });
+      return out;
+    }
+    if (found.kindMap) {
+      var km = found.kindMap;
+      function pushMore(v, hint) {
+        if (Array.isArray(v)) v.forEach(function (x) { out.push(normalizePlacementRecord(x, hint)); });
+        else if (v && typeof v === "object") out.push(normalizePlacementRecord(v, hint));
+      }
+      pushMore(km.featured, "featured");
+      pushMore(km.sponsor, "sponsor");
+      pushMore(km.sponsors, "sponsor");
+      return out;
+    }
+    return null;
+  }
+
+  function parsePlacementsPayload(raw) {
+    if (!raw || typeof raw !== "object") throw new Error("response is not a JSON object");
+    var found = unwrapPlacementsPayload(raw);
+    if (!found) throw new Error("missing placements array (expected placements[] or featured/sponsor)");
+    var records = collectPlacementRecords(found) || [];
+    var valid = records.filter(Boolean);
+    var dropped = records.length - valid.length;
+    if (dropped > 0) console.warn("[Plainstack] placements.json: skipped " + dropped + " incomplete entry(ies) (need kind, name and https url).");
+    valid.forEach(function (p, i) { p._i = i; });
+    valid.sort(function (a, b) {
+      return (a.position - b.position) || ((parsePlacementDate(a.starts_at) || 0) - (parsePlacementDate(b.starts_at) || 0)) || (a._i - b._i);
+    });
+    var updated = raw.updated_at || raw.updated;
+    if (!updated && raw.data && typeof raw.data === "object") updated = raw.data.updated_at || raw.data.updated;
+    return { version: raw.version != null ? raw.version : null, updated_at: typeof updated === "string" ? updated : null, placements: valid };
+  }
+
+  function placementCardHTML(p) {
+    var href = outboundTag(p.url, "placement_" + p.id);
+    return '<a class="placement-card" href="' + esc(href) + '" target="_blank" rel="sponsored noopener noreferrer" data-placement="' + esc(p.id) + '" data-outbound="placement">' +
+      '<div class="card-top">' +
+        '<div class="monogram" aria-hidden="true">' + esc(monogram(p.name)) + '</div>' +
+        '<div class="card-heading">' +
+          '<span class="card-cat">' + esc(p.category || "Featured tool") + '</span>' +
+          '<h3 class="card-title">' + esc(p.name) + '</h3>' +
+        '</div>' +
+        '<div class="card-badges"><span class="chip chip-featured">Featured</span></div>' +
+      '</div>' +
+      (p.tagline ? '<p class="card-tagline">' + esc(p.tagline) + '</p>' : '') +
+      '<div class="card-foot"><span class="chip chip-featured">Featured placement</span><span class="chip chip-time">Paid placement · opens in new tab</span></div>' +
+    '</a>';
+  }
+
+  function sponsorBannerHTML(p) {
+    var href = outboundTag(p.url, "placement_" + p.id);
+    var markStyle = p.color ? ' style="color:' + esc(p.color) + ';border-color:' + esc(p.color) + '"' : '';
+    return '<a class="sponsor-banner" href="' + esc(href) + '" target="_blank" rel="sponsored noopener noreferrer" data-placement="' + esc(p.id) + '" data-outbound="placement">' +
+      '<span class="placement-label">Sponsored</span>' +
+      '<span class="placement-mark"' + markStyle + ' aria-hidden="true">' + esc(monogram(p.name)) + '</span>' +
+      '<span class="placement-copy"><span class="placement-name">' + esc(p.name) + '</span>' +
+        (p.tagline ? '<span class="placement-line">' + esc(p.tagline) + '</span>' : '') + '</span>' +
+      '<span class="placement-cta">Visit ' + esc(p.name) + ' →</span>' +
+    '</a>';
+  }
+
+  function renderPlacements(data) {
+    var zone = $("#placementZone");
+    if (!zone) return;
+    var all = (data && data.placements) || [];
+    var active = all.filter(function (p) { return p.status === "active"; });
+    var featured = active.filter(function (p) { return p.kind === "featured"; });
+    var sponsors = active.filter(function (p) { return p.kind === "sponsor"; });
+    var maxSp = Math.max(1, parseInt(CFG.PLACEMENTS_MAX_SPONSORS, 10) || 1);
+    if (sponsors.length > maxSp) {
+      console.warn("[Plainstack] placements.json: " + sponsors.length + " active sponsors returned; showing first " + maxSp + " (PLACEMENTS_MAX_SPONSORS).");
+      sponsors = sponsors.slice(0, maxSp);
+    }
+    var sponsorEl = $("#sponsorPlacement"), featEl = $("#featuredPlacement"), grid = $("#featuredPlacementGrid");
+    if (sponsorEl) {
+      if (sponsors.length) { sponsorEl.innerHTML = sponsors.map(sponsorBannerHTML).join(""); sponsorEl.hidden = false; }
+      else { sponsorEl.innerHTML = ""; sponsorEl.hidden = true; }
+    }
+    if (featEl && grid) {
+      if (featured.length) { grid.innerHTML = featured.map(placementCardHTML).join(""); featEl.hidden = false; }
+      else { grid.innerHTML = ""; featEl.hidden = true; }
+    }
+    zone.hidden = !(sponsors.length || featured.length);
+    placementState.featured = featured;
+    placementState.sponsor = sponsors[0] || null;
+    placementState.count = sponsors.length + featured.length;
+  }
+
+  function fetchPlacementsJson(url, timeoutMs) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs);
+    return fetch(url, { cache: "no-store", credentials: "omit", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+        return r.json();
+      })
+      .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function loadPlacements() {
+    var api = (typeof CFG.PLACEMENTS_API === "string") ? CFG.PLACEMENTS_API.trim() : "";
+    if (!isConfigured(api)) {
+      placementState.configured = false; placementState.status = "off";
+      return Promise.resolve(placementState);
+    }
+    placementState.configured = true;
+    var timeoutMs = Math.max(500, parseInt(CFG.PLACEMENTS_TIMEOUT_MS, 10) || 4000);
+    var attempts = 0;
+    function attempt() {
+      attempts++; placementState.attempts = attempts;
+      return fetchPlacementsJson(api, timeoutMs).catch(function (err) {
+        var retryable = !err || !err.status || err.status >= 500 || err.name === "AbortError";
+        if (attempts < 2 && retryable) return attempt();
+        throw err;
+      });
+    }
+    return attempt().then(function (raw) {
+      var data = parsePlacementsPayload(raw);
+      placementState.status = "live"; placementState.source = api; placementState.error = null;
+      placementState.updatedAt = data.updated_at;
+      renderPlacements(data);
+      track("placements_loaded", { count: placementState.count });
+      return placementState;
+    }).catch(function (err) {
+      placementState.status = "fallback"; placementState.source = null;
+      placementState.error = String((err && err.message) || err);
+      placementState.count = 0; placementState.featured = []; placementState.sponsor = null;
+      console.warn("[Plainstack] placements.json unavailable — static page shown without live placements (" + placementState.error + ")");
+      var zone = $("#placementZone"); if (zone) zone.hidden = true;
+      return placementState;
+    });
+  }
+
+  window.__plainstackPlacements = {
+    state: function () { return Object.assign({}, placementState, { featured: placementState.featured.slice(), sponsor: placementState.sponsor }); },
+    load: loadPlacements,
+    parse: parsePlacementsPayload
+  };
+
   function init() {
     wire();
     selectTab("free");
+    loadPlacements();
     fetch("data/tools.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (data) {
