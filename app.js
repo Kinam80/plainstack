@@ -187,7 +187,9 @@
     var tags = (t.workflow_tags || []).slice(0, 3).map(function (tag) {
       return '<span class="tag">' + esc(titleCase(tag)) + '</span>';
     }).join("");
-    var badges = '<span class="chip chip-verified" title="Official link returned HTTP ' + esc(t.verified_http_status) + ' on ' + esc(t.last_verified) + '">' + ICON_CHECK + 'Verified</span>';
+    var badges = t._extra
+      ? '<span class="chip chip-new" title="New listing added via the Plainstack intake on ' + esc(t.last_verified) + '">✦ New</span>'
+      : '<span class="chip chip-verified" title="Official link returned HTTP ' + esc(t.verified_http_status) + ' on ' + esc(t.last_verified) + '">' + ICON_CHECK + 'Verified</span>';
     if (t.showcase_badge) badges += '<span class="chip chip-showcase">★ ' + esc(t.showcase_badge) + '</span>';
     if (t.case_study) badges += '<span class="chip chip-casestudy">Case Study</span>';
     return '' +
@@ -385,7 +387,9 @@
 
     var chips = '<span class="chip ' + DIFF_CLASS[t.difficulty] + '">' + esc(t.difficulty) + '</span>' +
       '<span class="chip ' + PRICE_CLASS[t.pricing] + '">' + esc(t.pricing) + '</span>' +
-      '<span class="chip chip-verified">' + ICON_CHECK + 'Verified ' + esc(t.last_verified) + ' · HTTP ' + esc(t.verified_http_status) + '</span>';
+      (t._extra
+        ? '<span class="chip chip-new">✦ New · added ' + esc(t.last_verified) + '</span>'
+        : '<span class="chip chip-verified">' + ICON_CHECK + 'Verified ' + esc(t.last_verified) + ' · HTTP ' + esc(t.verified_http_status) + '</span>');
     if (t.showcase_badge) chips += '<span class="chip chip-showcase">★ ' + esc(t.showcase_badge) + '</span>';
     if (t.case_study) chips += '<span class="chip chip-casestudy">Verified Case Study</span>';
     if (t.affiliate_url) chips += '<span class="chip chip-affiliate">Affiliate</span>';
@@ -440,7 +444,9 @@
       affNote.textContent = "";
     }
 
-    var note = t.mcp_endpoint
+    var note = t._extra
+      ? 'New listing added via the Plainstack intake on ' + esc(t.last_verified) + ' · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>'
+      : t.mcp_endpoint
       ? 'MCP endpoint verified: <strong>initialize + tools/list HTTP 200</strong> on ' + esc(t.last_verified) + ' · ' + esc(t.tool_count || 0) + ' tools listed · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>'
       : 'Link verified HTTP 200 on ' + esc(t.last_verified) + ' · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>';
     $("#detailNoteText").innerHTML = note;
@@ -1113,6 +1119,232 @@
     parse: parsePlacementsPayload
   };
 
+  /* ================================================================
+     Live extra tools — intake submissions merged into the directory
+     Contract: GET https://api.hancum.com/api/plainstack/extra-tools.json
+     (top-level JSON array, whitelisted public fields only).
+     · Off unless config.js EXTRA_TOOLS_API is set (default "").
+     · Loaded AFTER the built-in directory paints, so a slow, empty or
+       failing API never blocks or breaks the 52 static tools.
+     · Every field is normalized and whitelisted; text is escaped on
+       render, URLs must be http:// or https://. Records that duplicate a
+       built-in tool (id / url / name) or another extra are skipped.
+     · Any failure logs one console warning and leaves the page as-is.
+     ================================================================ */
+  var extraToolsState = {
+    configured: false, status: "off", source: null, count: 0, added: 0, skipped: 0, error: null, attempts: 0
+  };
+  var EXTRA_PRICING = ["Free", "Open Source", "Freemium", "Paid"];
+  var EXTRA_DIFFICULTY = ["No-Code", "Low-Code", "Developer"];
+
+  function extraHttpUrl(v) {
+    if (typeof v !== "string") return null;
+    var t = v.trim();
+    if (!/^https?:\/\/\S+$/i.test(t)) return null;
+    try {
+      var u = new URL(t);
+      if ((u.protocol !== "https:" && u.protocol !== "http:") || !u.hostname) return null;
+      return u.toString();
+    } catch (e) { return null; }
+  }
+  function extraText(v, max) {
+    if (typeof v !== "string" && typeof v !== "number") return "";
+    var s = String(v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+    if (max && s.length > max) s = s.slice(0, max).trim();
+    return s;
+  }
+  function extraUrlKey(v) {
+    var u = extraHttpUrl(v);
+    if (!u) return "";
+    try {
+      var p = new URL(u);
+      return (p.hostname.toLowerCase() + p.pathname.replace(/\/+$/, "") + p.search).toLowerCase();
+    } catch (e) { return ""; }
+  }
+  function extraPricing(v) {
+    var s = extraText(v, 30).toLowerCase();
+    for (var i = 0; i < EXTRA_PRICING.length; i++) if (EXTRA_PRICING[i].toLowerCase() === s) return EXTRA_PRICING[i];
+    if (/open[\s-]?source/.test(s)) return "Open Source";
+    if (/freemium/.test(s)) return "Freemium";
+    if (/free/.test(s)) return "Free";
+    if (/paid/.test(s)) return "Paid";
+    return "Freemium";
+  }
+  function extraDifficulty(v) {
+    var s = extraText(v, 30).toLowerCase();
+    for (var i = 0; i < EXTRA_DIFFICULTY.length; i++) if (EXTRA_DIFFICULTY[i].toLowerCase() === s) return EXTRA_DIFFICULTY[i];
+    return "";
+  }
+  function extraDate(v) {
+    if (v == null || v === "") return "";
+    var t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(String(v));
+    if (!isFinite(t)) return "";
+    var d = new Date(t);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function extraStringList(v, maxItems, maxLen) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length && out.length < maxItems; i++) {
+      var s = extraText(v[i], maxLen);
+      if (s) out.push(s);
+    }
+    return out;
+  }
+
+  function normalizeExtraTool(raw, taken) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    taken = taken || { id: {}, url: {}, name: {} };
+    var name = extraText(raw.name, 80);
+    if (name.length < 2) return null;
+    var url = extraHttpUrl(raw.url);
+    if (!url) return null;
+    var id = extraText(raw.id, 60).replace(/[^A-Za-z0-9._-]/g, "").slice(0, 60);
+    if (!id) id = "extra-" + Math.abs(hashString(name + "|" + url)).toString(36);
+    var nameKey = name.toLowerCase(), urlKey = extraUrlKey(url);
+    if (taken.id[id.toLowerCase()] || taken.name[nameKey] || (urlKey && taken.url[urlKey])) return null;
+
+    var description = extraText(raw.description, 600);
+    var tagline = extraText(raw.tagline, 120) || (description.length > 120 ? description.slice(0, 119).trimEnd() + "…" : description);
+    var pricing = extraPricing(raw.pricing);
+    var difficulty = extraDifficulty(raw.difficulty);
+    if (!difficulty) {
+      /* intake records do not carry a difficulty — infer from the description only when it clearly says local/npx */
+      difficulty = /\bnpx\b|runs? locally|\bstdio\b|self-host|\bdocker\b|\bclone\b/i.test(description) ? "Low-Code" : "No-Code";
+    }
+    var mins = parseInt(raw.setup_minutes, 10);
+    if (!(mins >= 1 && mins <= 240)) mins = difficulty === "No-Code" ? 5 : (difficulty === "Developer" ? 15 : 10);
+    var addedDate = extraDate(raw.added_at);
+
+    return {
+      id: id,
+      name: name,
+      tagline: tagline,
+      description: description,
+      category: extraText(raw.category, 40) || "Other",
+      workflow_tags: extraStringList(raw.workflow_tags, 8, 30),
+      difficulty: difficulty,
+      pricing: pricing,
+      price_detail: extraText(raw.price_detail, 200),
+      setup_minutes: mins,
+      compatible_clients: extraStringList(raw.compatible_clients, 8, 40),
+      official_url: url,
+      repo_url: extraHttpUrl(raw.repo_url) || "",
+      homepage_url: "",
+      author: extraText(raw.author, 60),
+      license: extraText(raw.license, 40),
+      last_verified: addedDate,
+      verified_http_status: null,
+      featured: false,
+      affiliate_url: null,
+      case_study: false,
+      _extra: true
+    };
+  }
+
+  function parseExtraToolsPayload(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (raw && typeof raw === "object") {
+      var keys = ["tools", "items", "data", "results", "extra_tools"];
+      for (var i = 0; i < keys.length; i++) if (Array.isArray(raw[keys[i]])) return raw[keys[i]];
+    }
+    throw new Error("response is not a JSON array");
+  }
+
+  function mergeExtraTools(records) {
+    var list = Array.isArray(records) ? records : [];
+    var taken = { id: {}, url: {}, name: {} };
+    function take(t) {
+      if (t.id) taken.id[String(t.id).toLowerCase()] = true;
+      if (t.name) taken.name[String(t.name).trim().toLowerCase()] = true;
+      [t.official_url, t.homepage_url].forEach(function (u) { var k = extraUrlKey(u); if (k) taken.url[k] = true; });
+    }
+    tools.forEach(take);
+    var accepted = [];
+    var skipped = 0;
+    list.forEach(function (raw) {
+      var t = normalizeExtraTool(raw, taken);
+      if (!t) { skipped++; return; }
+      take(t);
+      accepted.push(t);
+    });
+    extraToolsState.count = list.length;
+    extraToolsState.skipped = skipped;
+    extraToolsState.added = accepted.length;
+    if (!accepted.length) return 0;
+
+    var base = tools.length;
+    accepted.forEach(function (t, i) {
+      t._idx = base + i;
+      tools.push(t);
+      byId[t.id] = t;
+    });
+    /* refresh everything that derives from the tools array: stats, category chips, client filter, cards */
+    $("#statTools").textContent = tools.length;
+    $("#statCategories").textContent = new Set(tools.map(function (t) { return t.category; })).size;
+    $("#statNoCode").textContent = tools.filter(function (t) { return t.difficulty === "No-Code"; }).length;
+    renderCategoryChips();
+    renderClientOptions();
+    render();
+    return accepted.length;
+  }
+
+  function fetchExtraToolsJson(url, timeoutMs) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs);
+    return fetch(url, { cache: "no-store", credentials: "omit", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+        return r.json();
+      })
+      .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function loadExtraTools() {
+    var api = (typeof CFG.EXTRA_TOOLS_API === "string") ? CFG.EXTRA_TOOLS_API.trim() : "";
+    if (!isConfigured(api)) {
+      extraToolsState.configured = false; extraToolsState.status = "off";
+      return Promise.resolve(extraToolsState);
+    }
+    extraToolsState.configured = true;
+    var timeoutMs = Math.max(500, parseInt(CFG.EXTRA_TOOLS_TIMEOUT_MS, 10) || 4000);
+    var attempts = 0;
+    function attempt() {
+      attempts++; extraToolsState.attempts = attempts;
+      return fetchExtraToolsJson(api, timeoutMs).catch(function (err) {
+        var retryable = !err || !err.status || err.status >= 500 || err.name === "AbortError";
+        if (attempts < 2 && retryable) return attempt();
+        throw err;
+      });
+    }
+    return attempt().then(function (raw) {
+      var records = parseExtraToolsPayload(raw);
+      var added = mergeExtraTools(records);
+      extraToolsState.status = "live"; extraToolsState.source = api; extraToolsState.error = null;
+      track("extra_tools_loaded", { count: added });
+      if (added && window.location.hash.indexOf("#tool/") === 0 && activeModal !== "detail") {
+        var hid = window.location.hash.slice(6);
+        if (byId[hid]) openDetail(hid, false);
+      }
+      return extraToolsState;
+    }).catch(function (err) {
+      extraToolsState.status = "fallback"; extraToolsState.source = null;
+      extraToolsState.error = String((err && err.message) || err);
+      extraToolsState.added = 0; extraToolsState.count = 0; extraToolsState.skipped = 0;
+      console.warn("[Plainstack] extra-tools.json unavailable — showing the built-in directory only (" + extraToolsState.error + ")");
+      return extraToolsState;
+    });
+  }
+
+  window.__plainstackExtraTools = {
+    state: function () { return Object.assign({}, extraToolsState); },
+    load: loadExtraTools,
+    parse: parseExtraToolsPayload,
+    merge: mergeExtraTools,
+    normalize: normalizeExtraTool
+  };
+
   function init() {
     wire();
     selectTab("free");
@@ -1134,6 +1366,9 @@
           var id = window.location.hash.slice(6);
           if (byId[id]) openDetail(id, false);
         }
+        /* extras load after the static directory is on screen — never blocks or breaks it */
+        try { loadExtraTools(); }
+        catch (e) { console.warn("[Plainstack] extra-tools loader skipped (" + e + ")"); }
       })
       .catch(function () {
         $("#resultsCount").textContent = "Could not load the directory data";

@@ -49,5 +49,17 @@ window.PLAINSTACK_CONFIG = {
      --------------------------------------------------------------------------- */
   PLACEMENTS_API: "https://api.hancum.com/api/plainstack/placements.json",
   PLACEMENTS_TIMEOUT_MS: 4000,
-  PLACEMENTS_MAX_SPONSORS: 1
+  PLACEMENTS_MAX_SPONSORS: 1,
+
+  /* ---------------------------------------------------------------------------
+     LIVE EXTRA TOOLS (opt-in)
+     New MCP tools submitted through the family intake API
+     (https://api.hancum.com/api/intake/plainstack/tools) are published as a
+     top-level JSON array at EXTRA_TOOLS_API. Put the URL here and the site
+     merges them after the built-in tools (no duplicates), then re-renders
+     cards, search, category counts and totals. Leave empty (default) and the
+     site stays 100% static. Any failure leaves the built-in tools untouched.
+     --------------------------------------------------------------------------- */
+  EXTRA_TOOLS_API: "https://api.hancum.com/api/plainstack/extra-tools.json",
+  EXTRA_TOOLS_TIMEOUT_MS: 4000
 };

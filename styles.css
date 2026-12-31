@@ -317,7 +317,7 @@ button { cursor: pointer; }
   color: var(--ink-2); white-space: nowrap; line-height: 1.5;
 }
 .chip svg { width: 10.5px; height: 10.5px; }
-.chip-verified, .chip-showcase, .chip-affiliate, .chip-featured { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.chip-verified, .chip-showcase, .chip-affiliate, .chip-featured, .chip-new { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
 .chip-showcase { font-weight: 600; }
 .chip-casestudy, .chip-opensource, .chip-freemium, .chip-paid, .chip-lowcode, .chip-developer { color: var(--ink-2); border-color: var(--line); background: transparent; }
 .chip-nocode, .chip-free { color: var(--ink); border-color: var(--line-2); background: var(--surface-2); }
