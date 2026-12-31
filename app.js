@@ -984,6 +984,14 @@
     // Free self-submit modal ($0 · no account)
     $("#freeSubmitForm").addEventListener("submit", submitFreeForm);
     $("#fsDesc").addEventListener("input", fsUpdateCount);
+    /* typing in a field clears its own error (and the form-level error box) right away */
+    [["fsName", "errFsName"], ["fsUrl", "errFsUrl"], ["fsCategory", "errFsCategory"], ["fsDesc", "errFsDesc"], ["fsTags", "errFsTags"]].forEach(function (pair) {
+      var el = $("#" + pair[0]);
+      if (!el) return;
+      var clearOne = function () { setFieldError(pair[1], el, ""); fsShowError(""); };
+      el.addEventListener("input", clearOne);
+      el.addEventListener("change", clearOne);
+    });
     $("#fsCopyMd").addEventListener("click", function () { if (freeSubmit.last && freeSubmit.last.badge_markdown) copyToClipboard(freeSubmit.last.badge_markdown, function () { toast("Markdown badge copied"); }); });
     $("#fsCopyHtml").addEventListener("click", function () { if (freeSubmit.last && freeSubmit.last.badge_html) copyToClipboard(freeSubmit.last.badge_html, function () { toast("HTML badge copied"); }); });
     $("#fsShareX").addEventListener("click", function () { track("free_submit_share_x", {}); });
