@@ -61,5 +61,17 @@ window.PLAINSTACK_CONFIG = {
      site stays 100% static. Any failure leaves the built-in tools untouched.
      --------------------------------------------------------------------------- */
   EXTRA_TOOLS_API: "https://api.hancum.com/api/plainstack/extra-tools.json",
-  EXTRA_TOOLS_TIMEOUT_MS: 4000
+  EXTRA_TOOLS_TIMEOUT_MS: 4000,
+
+  /* ---------------------------------------------------------------------------
+     FREE SELF-SUBMIT + "Listed on Plainstack" BADGE (0-cost growth loop)
+     The "+ Submit free" modal POSTs to SUBMIT_API (public, no token, no login).
+     On success the API returns tool_id, listing_url, badge_svg_url,
+     badge_markdown, badge_html and x_share_url — the modal shows them as-is.
+     BADGE_API is the base used by the tool detail modal's small badge row
+     (<BADGE_API>/<tool_id>.svg). Leave either empty to switch that part off.
+     --------------------------------------------------------------------------- */
+  SUBMIT_API: "https://api.hancum.com/api/plainstack/submit",
+  SUBMIT_TIMEOUT_MS: 15000,
+  BADGE_API: "https://api.hancum.com/api/plainstack/badge"
 };

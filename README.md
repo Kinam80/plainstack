@@ -32,3 +32,17 @@ it validates the form, copies an application draft and shows a "launching soon" 
 Hosted for free on Cloudflare Pages (Direct Upload of the static root `/`, no build step) at https://plainstack.pages.dev/.
 `_headers` supplies the response headers and CSP on Cloudflare Pages. The repository `main` branch mirrors the deployed files.
 The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept only as a legacy address until it is retired.
+
+## Free self-submit + badge + Share on X (0-cost growth loop)
+
+`+ Submit free` (header, hero, results bar, footer) opens a 3-minute modal — tool name, https URL, category, a
+20–300 character description and optional tags. No account, no email, no payment, hidden honeypot field.
+
+- `config.js`: `SUBMIT_API` → `https://api.hancum.com/api/plainstack/submit` (public POST, JSON), `BADGE_API` →
+  `https://api.hancum.com/api/plainstack/badge` (used by the small badge row in the tool detail modal).
+- On success the API answers with `tool_id`, `listing_url`, `badge_svg_url`, `badge_markdown`, `badge_html` and
+  `x_share_url`; the modal shows the live badge preview, copy buttons for the Markdown/HTML embed code, the
+  one-click `Share on X` intent link and a **View my listing** button (`#tool/<id>`).
+- Listings are filtered server-side (honeypot, per-IP rate limits, https-only URLs, blocked keywords/secrets,
+  duplicates) and appear in `extra-tools.json` (`source: "community"`) right away; a human review happens within 24h.
+- `_headers` CSP allows `https://api.hancum.com` for `img-src` so the badge preview can load.

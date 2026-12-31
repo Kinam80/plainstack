@@ -320,18 +320,21 @@
   /* ---------------- Modals ---------------- */
   function backdropFor(which) {
     if (which === "detail") return $("#detailBackdrop");
+    if (which === "free") return $("#freeSubmitBackdrop");
     if (which === "submit") return $("#submitBackdrop");
     if (which === "sponsor") return $("#sponsorBackdrop");
     return null;
   }
   function modalFor(which) {
     if (which === "detail") return $("#detailModal");
+    if (which === "free") return $("#freeSubmitModal");
     if (which === "submit") return $("#submitModal");
     if (which === "sponsor") return $("#sponsorModal");
     return null;
   }
   function closeTargetFor(which) {
     if (which === "detail") return $("#detailClose");
+    if (which === "free") return $("#freeSubmitClose");
     if (which === "submit") return $("#submitClose");
     if (which === "sponsor") return $("#sponsorClose");
     return null;
@@ -455,6 +458,27 @@
     if (pushHash) {
       try { window.history.replaceState(null, "", window.location.pathname + window.location.search + "#tool/" + t.id); } catch (e) {}
     }
+    /* Listed on Plainstack badge — small copy / Share on X row below the actions */
+    var badgeRow = $("#detailBadgeRow");
+    if (badgeRow) {
+      var badgeBase = (typeof CFG.BADGE_API === "string") ? CFG.BADGE_API.trim() : "";
+      if (isConfigured(badgeBase) && t.id) {
+        var badgeUrl = badgeBase.replace(/\/+$/, "") + "/" + encodeURIComponent(t.id) + ".svg";
+        var siteBase = (CFG.SITE_URL ? String(CFG.SITE_URL) : window.location.origin).replace(/\/+$/, "");
+        var badgeHref = siteBase + "/?utm_source=badge&utm_medium=referral&utm_campaign=tool_badge#tool/" + t.id;
+        var badgeMd = "[![Listed on Plainstack](" + badgeUrl + ")](" + badgeHref + ")";
+        var badgeHtmlSnip = '<a href="' + badgeHref + '" target="_blank" rel="noopener">\n  <img src="' + badgeUrl + '" alt="Listed on Plainstack — verified MCP servers &amp; AI skills directory" width="220" height="56" loading="lazy">\n</a>';
+        $("#detailBadgeMd").onclick = function () { copyToClipboard(badgeMd, function () { toast("Markdown badge copied"); }); };
+        $("#detailBadgeHtml").onclick = function () { copyToClipboard(badgeHtmlSnip, function () { toast("HTML badge copied"); }); };
+        var shareText = "Just listed " + t.name + " on Plainstack — a no-jargon directory of MCP servers & AI skills. #AI #MCP";
+        var shareHref = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(siteBase + "/?utm_source=x_share&utm_medium=social&utm_campaign=tool_badge#tool/" + t.id);
+        $("#detailBadgeX").href = shareHref;
+        badgeRow.hidden = false;
+      } else {
+        badgeRow.hidden = true;
+      }
+    }
+
     openModal("detail");
     track("detail_open", { tool: t.id, showcase: !!t.case_study });
   }
@@ -636,6 +660,182 @@
       "\nPayment link: please email me a secure payment link for the Sponsor Slot ($" + sl + "/mo).\n";
   }
 
+  /* ---------------- Free self-submit — 3-minute listing ($0) ---------------- */
+  var freeSubmit = { submitting: false, last: null };
+
+  function fsUpdateCount() {
+    var desc = $("#fsDesc"), count = $("#fsDescCount");
+    if (!desc || !count) return;
+    var n = desc.value.length;
+    count.textContent = n + " / 300";
+    count.classList.toggle("over", n > 300);
+  }
+
+  function parseFreeTags(raw) {
+    return String(raw || "").split(/[,\n]/).map(function (t) { return t.trim().replace(/^[#.]+/, "").toLowerCase(); }).filter(Boolean);
+  }
+
+  function fsShowError(msg) {
+    var box = $("#fsError");
+    if (!box) return;
+    box.textContent = msg || "";
+    box.classList.toggle("show", !!msg);
+  }
+
+  function clearFreeForm() {
+    ["fsName", "fsUrl", "fsTags", "fsDesc", "fsHp"].forEach(function (id) { var el = $("#" + id); if (el) el.value = ""; });
+    var cat = $("#fsCategory"); if (cat) cat.value = "";
+    [["errFsName", "fsName"], ["errFsUrl", "fsUrl"], ["errFsCategory", "fsCategory"], ["errFsDesc", "fsDesc"], ["errFsTags", "fsTags"]].forEach(function (pair) { setFieldError(pair[0], $("#" + pair[1]), ""); });
+    fsShowError("");
+    fsUpdateCount();
+  }
+
+  function resetFreeSubmitForm(clearValues) {
+    var form = $("#freeSubmitForm"), success = $("#freeSubmitSuccess");
+    if (!form || !success) return;
+    form.hidden = false;
+    success.hidden = true;
+    freeSubmit.submitting = false;
+    var btn = $("#freeSubmitBtn");
+    if (btn) { btn.disabled = false; btn.textContent = "Submit free — $0"; }
+    if (clearValues) { freeSubmit.last = null; clearFreeForm(); }
+    fsShowError("");
+  }
+
+  function openFreeSubmit() {
+    if (activeModal && activeModal !== "free") closeModal();
+    resetFreeSubmitForm(true);
+    openModal("free");
+    track("free_submit_open", {});
+    var name = $("#fsName");
+    if (name) setTimeout(function () { try { name.focus(); } catch (e) {} }, 30);
+  }
+
+  function validateFreeSubmit() {
+    var ok = true, first = null;
+    var name = $("#fsName"), url = $("#fsUrl"), cat = $("#fsCategory"), desc = $("#fsDesc"), tags = $("#fsTags");
+    var nameVal = name.value.trim();
+    if (nameVal.length < 2 || nameVal.length > 80) { setFieldError("errFsName", name, "Enter the tool name (2–80 characters)."); ok = false; first = first || name; }
+    else setFieldError("errFsName", name, "");
+    var urlVal = url.value.trim();
+    var urlOk = false;
+    try { var u = new URL(urlVal); urlOk = u.protocol === "https:" && !!u.hostname; } catch (e) { urlOk = false; }
+    if (!urlVal) { setFieldError("errFsUrl", url, "Enter the tool's official website or repo URL."); ok = false; first = first || url; }
+    else if (!/^https:\/\//i.test(urlVal) || !urlOk) { setFieldError("errFsUrl", url, "Use a full https:// URL (plain http is not accepted)."); ok = false; first = first || url; }
+    else setFieldError("errFsUrl", url, "");
+    if (!cat.value) { setFieldError("errFsCategory", cat, "Choose the best-fit category."); ok = false; first = first || cat; }
+    else setFieldError("errFsCategory", cat, "");
+    var descVal = desc.value.trim();
+    if (descVal.length < 20) { setFieldError("errFsDesc", desc, "Describe what it gets done in at least 20 characters."); ok = false; first = first || desc; }
+    else if (descVal.length > 300) { setFieldError("errFsDesc", desc, "Keep the description to 300 characters or fewer."); ok = false; first = first || desc; }
+    else setFieldError("errFsDesc", desc, "");
+    var tagList = parseFreeTags(tags.value);
+    if (tagList.length > 8) { setFieldError("errFsTags", tags, "Add up to 8 tags."); ok = false; first = first || tags; }
+    else if (tagList.some(function (t) { return t.length > 30; })) { setFieldError("errFsTags", tags, "Each tag must be 30 characters or fewer."); ok = false; first = first || tags; }
+    else setFieldError("errFsTags", tags, "");
+    if (first) { try { first.focus(); } catch (e) {} }
+    return ok;
+  }
+
+  function freeSubmitPayload() {
+    return {
+      name: $("#fsName").value.trim(),
+      url: $("#fsUrl").value.trim(),
+      category: $("#fsCategory").value,
+      description: $("#fsDesc").value.trim(),
+      tags: parseFreeTags($("#fsTags").value),
+      hp_field: $("#fsHp") ? $("#fsHp").value : ""
+    };
+  }
+
+  function submitFreeForm(e) {
+    if (e) e.preventDefault();
+    if (freeSubmit.submitting) return;
+    fsShowError("");
+    if (!validateFreeSubmit()) { toast("Fix the highlighted fields first"); return; }
+    var api = (typeof CFG.SUBMIT_API === "string") ? CFG.SUBMIT_API.trim() : "";
+    if (!isConfigured(api)) { fsShowError("Free submit is not switched on right now. Please try again later."); return; }
+    var btn = $("#freeSubmitBtn");
+    var payload = freeSubmitPayload();
+    freeSubmit.submitting = true;
+    if (btn) { btn.disabled = true; btn.textContent = "Listing…"; }
+    track("free_submit_attempt", {});
+    var timeoutMs = Math.max(2000, parseInt(CFG.SUBMIT_TIMEOUT_MS, 10) || 15000);
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs);
+    fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "omit",
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      return r.text().then(function (text) {
+        var body = null;
+        try { body = JSON.parse(text); } catch (err) { body = null; }
+        return { status: r.status, body: body };
+      });
+    }).then(function (res) {
+      clearTimeout(timer);
+      freeSubmit.submitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Submit free — $0"; }
+      var body = res.body || {};
+      if (res.status === 200 && body.ok && body.tool_id) { showFreeSuccess(body); return; }
+      if (res.status === 200 && body.ok) { showFreeSuccess({ name: payload.name }); return; }
+      var msg = body.message || ("Submission failed (HTTP " + res.status + "). Please try again.");
+      var fieldMap = { name: ["errFsName", "fsName"], url: ["errFsUrl", "fsUrl"], category: ["errFsCategory", "fsCategory"], description: ["errFsDesc", "fsDesc"], tags: ["errFsTags", "fsTags"] };
+      if (body.field && fieldMap[body.field]) {
+        var f = fieldMap[body.field];
+        setFieldError(f[0], $("#" + f[1]), msg);
+        try { $("#" + f[1]).focus(); } catch (err2) {}
+        toast("Check the highlighted field");
+      } else {
+        fsShowError(msg);
+      }
+      track("free_submit_error", { status: res.status, error: body.error || "", reason: body.reason || "" });
+    }).catch(function (err) {
+      clearTimeout(timer);
+      freeSubmit.submitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Submit free — $0"; }
+      var aborted = err && err.name === "AbortError";
+      fsShowError(aborted ? "The request timed out. Please try again." : "Could not reach the Plainstack API. Check your connection and try again.");
+      track("free_submit_error", { status: 0, error: aborted ? "timeout" : "network", reason: "" });
+    });
+  }
+
+  function showFreeSuccess(data) {
+    freeSubmit.last = data;
+    var form = $("#freeSubmitForm"), success = $("#freeSubmitSuccess");
+    form.hidden = true;
+    success.hidden = false;
+    var name = (data.name || ($("#fsName") ? $("#fsName").value.trim() : "")) || "Your tool";
+    $("#fsSuccessTitle").textContent = name + " is listed on Plainstack";
+    var hasTool = !!(data.tool_id && data.badge_svg_url);
+    var img = $("#fsBadgeImg");
+    if (hasTool) { img.src = data.badge_svg_url; img.alt = "Listed on Plainstack — " + name; }
+    $("#fsBadgeMd").textContent = data.badge_markdown || "";
+    $("#fsBadgeHtml").textContent = data.badge_html || "";
+    var share = $("#fsShareX");
+    if (data.x_share_url) { share.href = data.x_share_url; share.hidden = false; } else { share.hidden = true; }
+    $("#fsListingUrl").textContent = data.listing_url || window.location.href;
+    var viewBtn = $("#fsViewListing");
+    viewBtn.hidden = !hasTool;
+    viewBtn.onclick = function () { closeModal(); openMyListing(data.tool_id); };
+    track("free_submit_listed", { tool: data.tool_id || "" });
+    if (hasTool) {
+      try { loadExtraTools(); } catch (e) {}
+    }
+  }
+
+  function openMyListing(id) {
+    if (!id) return;
+    if (byId[id]) { openDetail(id, true); return; }
+    loadExtraTools().then(function () {
+      if (byId[id]) openDetail(id, true);
+      else toast("Your listing is saved — refresh to see it in the directory");
+    });
+  }
+
   /* ---------------- Wiring ---------------- */
   function wire() {
     // Search
@@ -708,10 +908,16 @@
       if (card) { openDetail(card.getAttribute("data-id"), true); return; }
       var sponsorOpener = e.target.closest("[data-open-sponsor]");
       if (sponsorOpener) { openModal("sponsor"); track("sponsor_modal_open", {}); return; }
+      var freeOpener = e.target.closest("[data-open-free-submit]");
+      if (freeOpener) { openFreeSubmit(); return; }
       var opener = e.target.closest("[data-open-submit]");
       if (opener) {
-        selectTab(opener.getAttribute("data-open-submit") === "featured" ? "featured" : "free");
-        openModal("submit");
+        if (opener.getAttribute("data-open-submit") === "featured") {
+          selectTab("featured");
+          openModal("submit");
+        } else {
+          openFreeSubmit();
+        }
         return;
       }
       var scrollTop = e.target.closest("[data-scroll-top]");
@@ -768,14 +974,23 @@
 
     // Modal close buttons & backdrops
     $("#detailClose").addEventListener("click", closeModal);
+    $("#freeSubmitClose").addEventListener("click", closeModal);
     $("#submitClose").addEventListener("click", closeModal);
     $("#sponsorClose").addEventListener("click", closeModal);
     $$(".modal-backdrop").forEach(function (b) {
       b.addEventListener("mousedown", function (e) { if (e.target === b) closeModal(); });
     });
 
+    // Free self-submit modal ($0 · no account)
+    $("#freeSubmitForm").addEventListener("submit", submitFreeForm);
+    $("#fsDesc").addEventListener("input", fsUpdateCount);
+    $("#fsCopyMd").addEventListener("click", function () { if (freeSubmit.last && freeSubmit.last.badge_markdown) copyToClipboard(freeSubmit.last.badge_markdown, function () { toast("Markdown badge copied"); }); });
+    $("#fsCopyHtml").addEventListener("click", function () { if (freeSubmit.last && freeSubmit.last.badge_html) copyToClipboard(freeSubmit.last.badge_html, function () { toast("HTML badge copied"); }); });
+    $("#fsShareX").addEventListener("click", function () { track("free_submit_share_x", {}); });
+    $("#fsAnother").addEventListener("click", function () { resetFreeSubmitForm(true); try { $("#fsName").focus(); } catch (e) {} });
+
     // Submit tabs & form
-    $("#tabFree").addEventListener("click", function () { selectTab("free"); });
+    $("#tabFree").addEventListener("click", function () { openFreeSubmit(); });
     $("#tabFeatured").addEventListener("click", function () { selectTab("featured"); });
     $("#submitForm").addEventListener("submit", function (e) {
       e.preventDefault();
