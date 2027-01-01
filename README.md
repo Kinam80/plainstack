@@ -23,8 +23,8 @@ A static, no-build directory of verified MCP servers and AI skills for non-devel
 
 `config.js` holds live Gumroad checkout links for the two paid placements:
 
-- Featured Spot ($49/mo launch · regular $99/mo): `https://hancum.gumroad.com/l/plainstack-featured`
-- Site Sponsor ($299/mo launch · regular $499/mo): `https://hancum.gumroad.com/l/plainstack-sponsor`
+- Featured Spot ($49/mo launch · regular $99/mo): `https://hancum.gumroad.com/l/plainstack-featured?tier=featured` (the `tier` custom field is pre-filled)
+- Site Sponsor ($299/mo launch · regular $499/mo): `https://hancum.gumroad.com/l/plainstack-sponsor?tier=sponsor` (the `tier` custom field is pre-filled)
 
 When a checkout URL is set, the matching button in the Submit / Sponsor modal opens Gumroad checkout in a new tab and the
 "Payments launching soon" notice stays hidden. If a URL is emptied, that plan falls back to application-draft mode:
@@ -146,3 +146,18 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
   detail modal has a **Tool page** button (`#detailPage`).
 - **sitemap.xml:** 74 clean URLs (no `.html` redirect paths) — home, 5 categories, about/contact/privacy/terms, 64 tools.
 - **Headers:** `/tools/*` revalidate, `/tools.js` 1-day cache.
+
+## v18 — paid checkout close-out 2027-01-01 (expiry window on collection pages, `?tier=` prefill, billing terms)
+- **`page.js` (5 collection pages) now matches the home page's placement rules:** a paid Featured pin or Sponsor banner is
+  shown only when the record is active **and** now sits inside `starts_at..ends_at` (same field aliases as `app.js`), and
+  name / tagline / category are clipped to the home-page limits (Sponsor 40/90, Featured 44/120, category 40). An expired
+  slot can no longer stay on a collection page for free, and a long name cannot break the layout there.
+- **Checkout prefill:** `CHECKOUT_URL_FEATURED` → `?tier=featured`, `CHECKOUT_URL_SPONSOR` → `?tier=sponsor` (Gumroad
+  custom-field URL parameter, Help Center article 270; label `tier` per `GUMROAD_CUSTOM_FIELDS.md`).
+- **Sponsor modal copy:** "Manual review: working link, no trademark conflict" → "Instant listing after checkout —
+  reviewed within 24 hours"; section label "Apply for the sponsor slot" → "Sponsor details (draft for email)" plus a hint
+  that checkout (new tab) is where the banner details are entered and the form is only for the email draft.
+- **Terms §3 / §4 and Contact:** added the 24-hour post-review paragraph (taken down immediately + current month refunded
+  in full), a billing/receipts paragraph (Gumroad is the merchant of record and collects tax/VAT, receipts come from
+  Gumroad, Korean tax invoices are not available) and a refund/dispute removal line in §4. Single contact email
+  `hancum2080@gmail.com`.

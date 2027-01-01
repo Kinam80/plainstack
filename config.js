@@ -16,9 +16,12 @@
 window.PLAINSTACK_CONFIG = {
   SITE_URL: "https://plainstack.pages.dev",
 
-  /* Live Gumroad checkout URLs (leave empty = application-draft fallback) */
-  CHECKOUT_URL_FEATURED: "https://hancum.gumroad.com/l/plainstack-featured",
-  CHECKOUT_URL_SPONSOR: "https://hancum.gumroad.com/l/plainstack-sponsor",
+  /* Live Gumroad checkout URLs (leave empty = application-draft fallback).
+     Each URL carries the fixed `tier` value as a checkout prefill (`?tier=featured` /
+     `?tier=sponsor` — Gumroad URL parameter for a custom field, Help Center article 270).
+     `tier` must match the product purchased; the prefill keeps buyers from retyping it. */
+  CHECKOUT_URL_FEATURED: "https://hancum.gumroad.com/l/plainstack-featured?tier=featured",
+  CHECKOUT_URL_SPONSOR: "https://hancum.gumroad.com/l/plainstack-sponsor?tier=sponsor",
 
   /* The site's public contact inbox for mailto links and the Contact page. */
   CONTACT_EMAIL: "hancum2080@gmail.com",

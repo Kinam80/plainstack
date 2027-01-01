@@ -22,6 +22,43 @@
     var s = String(v == null ? "" : v).trim();
     return /^#[0-9a-fA-F]{6}$/.test(s) ? s : "";
   }
+  /* Date-window + length rules — identical to app.js (home) so a paid placement is shown
+     and clipped the same way on the collection pages as it is on the home page. */
+  function parsePlacementDate(v) {
+    if (v == null || v === "") return null;
+    var t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(String(v));
+    return isFinite(t) ? t : null;
+  }
+  function clipText(s, n) {
+    s = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+    if (s.length <= n) return s;
+    return s.slice(0, n - 1).trimEnd() + "…";
+  }
+  function pickField(p, keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = p[keys[i]];
+      if (typeof v === "string" && v.trim()) return v.trim();
+      if (typeof v === "number" && isFinite(v)) return String(v);
+    }
+    return "";
+  }
+  /* API_CONTRACT.md §1 — the front end hides a paid slot that is outside starts_at..ends_at
+     even when the record still says status:"active" (same rule as app.js on the home page,
+     plus the contract's field aliases). */
+  function placementIsLive(p, now) {
+    if (!p || typeof p !== "object") return false;
+    if (p.active === false || p.enabled === false) return false;
+    var activeStates = ["active", "enabled", "live", "on", "paid", "published", "approved", "running"];
+    var status = String(p.status || "active").toLowerCase();
+    if (status && activeStates.indexOf(status) === -1) return false;
+    if (!/^https:\/\/\S+$/i.test(String(p.url || "").trim())) return false;
+    if (!String(p.name || "").trim()) return false;
+    var sMs = parsePlacementDate(pickField(p, ["starts_at", "start_at", "starts", "start", "start_date"]));
+    var eMs = parsePlacementDate(pickField(p, ["ends_at", "end_at", "ends", "end", "end_date"]));
+    if (sMs != null && now < sMs) return false;
+    if (eMs != null && now >= eMs) return false;
+    return true;
+  }
   function outbound(href, content) {
     if (CFG.ATTACH_UTM_TO_OUTBOUND !== false && UTM && UTM.toOutbound) {
       try { return UTM.toOutbound(href, content); } catch (e) { return href; }
@@ -69,7 +106,7 @@
      (a) the page is a workflow-category collection and the placement's category matches, or
      (b) the placement's link is one of the tools already listed on this page. */
   function featuredForPage(list, page) {
-    var activeStates = ["active", "enabled", "live", "on", "paid", "published", "approved", "running"];
+    var now = Date.now();
     var pageUrls = {};
     Array.prototype.forEach.call(document.querySelectorAll('.collection-grid a[data-outbound="official"]'), function (a) {
       var k = urlKey(a.getAttribute("href") || "");
@@ -83,14 +120,9 @@
       return !!(k && pageUrls[k]);
     }
     return list.filter(function (p) {
-      if (!p || typeof p !== "object") return false;
-      var k = String(p.kind || p.type || p.tier || "").toLowerCase();
+      var k = String((p && (p.kind || p.type || p.tier)) || "").toLowerCase();
       if (k.indexOf("featured") === -1) return false;
-      if (p.active === false || p.enabled === false) return false;
-      var status = String(p.status || "active").toLowerCase();
-      if (status && activeStates.indexOf(status) === -1) return false;
-      if (!/^https:\/\/\S+$/i.test(String(p.url || "").trim())) return false;
-      if (!String(p.name || "").trim()) return false;
+      if (!placementIsLive(p, now)) return false;
       return match(p);
     });
   }
@@ -115,20 +147,16 @@
         track("placements_loaded", { count: list.length, page: document.body.getAttribute("data-page") || "collection" });
         /* Sponsor */
         if (zone && slot) {
-          var activeStates = ["active", "enabled", "live", "on", "paid", "published", "approved", "running"];
+          var now = Date.now();
           var sponsors = list.filter(function (p) {
             if (!p || typeof p !== "object") return false;
             var kind = String(p.kind || p.type || p.tier || "").toLowerCase();
             if (kind.indexOf("sponsor") === -1) return false;
-            if (p.active === false || p.enabled === false) return false;
-            var status = String(p.status || "active").toLowerCase();
-            if (status && activeStates.indexOf(status) === -1) return false;
-            if (!/^https:\/\/\S+$/i.test(String(p.url || "").trim())) return false;
-            return !!String(p.name || "").trim();
+            return placementIsLive(p, now);
           }).slice(0, Math.max(1, parseInt(CFG.PLACEMENTS_MAX_SPONSORS, 10) || 1));
           if (sponsors.length) {
             slot.innerHTML = sponsors.map(function (p) {
-              return sponsorBannerHTML({ id: p.id, name: String(p.name).trim(), tagline: p.tagline ? String(p.tagline).trim() : "", url: String(p.url).trim(), color: p.color });
+              return sponsorBannerHTML({ id: p.id, name: clipText(p.name, 40), tagline: p.tagline ? clipText(p.tagline, 90) : "", url: String(p.url).trim(), color: p.color });
             }).join("");
             slot.hidden = false;
             zone.hidden = false;
@@ -140,7 +168,7 @@
           var pins = featuredForPage(list, document.body);
           if (pins.length) {
             grid.insertAdjacentHTML("afterbegin", pins.map(function (p) {
-              return placementCardHTML({ id: p.id, name: String(p.name).trim(), tagline: p.tagline ? String(p.tagline).trim() : "", url: String(p.url).trim(), category: p.category ? String(p.category).trim() : "" });
+              return placementCardHTML({ id: p.id, name: clipText(p.name, 44), tagline: p.tagline ? clipText(p.tagline, 120) : "", url: String(p.url).trim(), category: p.category ? clipText(p.category, 40) : "" });
             }).join(""));
             var rc = document.querySelector(".results-count");
             if (rc) rc.insertAdjacentHTML("beforeend", ' · <strong>' + pins.length + '</strong> featured placement' + (pins.length > 1 ? 's' : '') + ' pinned on top');
