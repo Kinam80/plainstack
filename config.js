@@ -73,5 +73,17 @@ window.PLAINSTACK_CONFIG = {
      --------------------------------------------------------------------------- */
   SUBMIT_API: "https://api.hancum.com/api/plainstack/submit",
   SUBMIT_TIMEOUT_MS: 15000,
-  BADGE_API: "https://api.hancum.com/api/plainstack/badge"
+  BADGE_API: "https://api.hancum.com/api/plainstack/badge",
+
+  /* ---------------------------------------------------------------------------
+     PLAINSTACK'S OWN REMOTE MCP SERVER (read-only, no auth, 0 cost)
+     Lets any MCP client search this directory from an assistant.
+     Verified live 2027-01-01: initialize + tools/list HTTP 200, 4 tools.
+     Shown in the detail modal's setup block ("Copy Plainstack config").
+     --------------------------------------------------------------------------- */
+  PLAINSTACK_MCP: {
+    url: "https://api.hancum.com/api/plainstack/mcp",
+    tools: ["search_tools", "list_categories", "get_tool", "get_submit_info"],
+    verified_at: "2027-01-01"
+  }
 };

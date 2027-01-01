@@ -882,13 +882,18 @@
           Filter by the workflow you want to finish, see how hard setup really is, and check the free tier before you commit.
           Now with 7 Live Showcase servers built for Korean everyday life, verified live on Kakao PlayMCP.
         </p>
+        <form class="hero-search" id="heroSearchForm" role="search" action="#browse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="heroQ" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 64 tools — e.g. Notion, email, invoice" aria-label="Search all tools" aria-keyshortcuts="Control+K Meta+K">
+          <kbd title="Press Ctrl+K (⌘K on Mac)">⌘K</kbd>
+        </form>
         <div class="hero-cta">
           <button class="btn btn-accent" type="button" data-open-free-submit>+ Submit free</button>
           <a class="btn btn-outline" href="#browse">Browse tools</a>
           <span class="hero-cta-note">$0 · no account · listed in about 3 minutes · badge + Share on X</span>
         </div>
         <ul class="hero-stats" aria-label="Directory stats">
-          <li><strong id="statTools">60+</strong><span>verified tools</span></li>
+          <li><strong id="statTools">64</strong><span>verified tools</span></li>
           <li><strong id="statCategories">12</strong><span>workflow categories</span></li>
           <li><strong id="statNoCode">27</strong><span>No-Code setups</span></li>
           <li><strong id="statShowcase">7</strong><span>Live Showcase servers</span></li>
@@ -897,33 +902,6 @@
       </div>
     </section>
 
-    <!-- ============ Live Showcase (PlayMCP 7종 실사례) ============ -->
-    <section class="showcase" id="showcase" aria-label="Live Showcase — verified case studies">
-      <div class="wrap">
-        <div class="showcase-panel">
-          <div class="showcase-head">
-            <span class="showcase-kicker"><span class="star" aria-hidden="true">★</span> Live Showcase · Verified Case Study</span>
-            <h2>7 Korea-focused MCP servers, verified live on Kakao PlayMCP</h2>
-            <p>
-              Independent Korean servers published on Kakao PlayMCP (protocol <code>2025-06-18</code>, public since 2026-12-19).
-              Every endpoint was called live on 2027-01-01 with MCP <code>initialize</code> + <code>tools/list</code>:
-              HTTP 200, <strong>34 tools</strong> listed in total. No login, no API key, no payment.
-            </p>
-            <div class="showcase-chips">
-              <span class="chip chip-showcase">★ Live Showcase</span>
-              <span class="chip chip-casestudy">Verified Case Study</span>
-              <span class="chip chip-verified">HTTP 200 · MCP protocol 2025-06-18</span>
-              <span class="chip chip-time">34 tools listed live</span>
-            </div>
-          </div>
-          <div class="showcase-grid" id="showcaseGrid" aria-live="polite"></div>
-          <div class="showcase-foot">
-            <span>Not a paid placement: <code>featured</code> is <code>false</code> for all 7 — these listings are here because the endpoints answered live.</span>
-            <a class="link-btn" href="categories/korea-local-life-mcp-servers.html" data-keep-utm>Open the static Korea-focused collection page →</a>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- ============ Browse by need (long-tail collection pages) ============ -->
     <section class="collections" id="collections" aria-label="Browse by need">
@@ -986,13 +964,26 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
               </button>
             </div>
-            <select class="sort-select" id="sortSelect" aria-label="Sort tools">
-              <option value="recommended">Sort: Recommended</option>
-              <option value="name">Name (A–Z)</option>
-              <option value="fastest">Fastest setup first</option>
-              <option value="easiest">Easiest first</option>
-              <option value="freefirst">Free &amp; open source first</option>
-            </select>
+            <div class="toolbar-controls">
+              <select class="sort-select" id="sortSelect" aria-label="Sort tools">
+                <option value="recommended">Sort: Recommended</option>
+                <option value="featured">Sort: Featured first</option>
+                <option value="newest">Sort: Newest</option>
+                <option value="verified">Sort: Recently verified</option>
+                <option value="name">Sort: Name (A–Z)</option>
+                <option value="fastest">Sort: Fastest setup first</option>
+                <option value="easiest">Sort: Easiest first</option>
+                <option value="freefirst">Sort: Free &amp; open source first</option>
+              </select>
+              <div class="view-toggle" role="group" aria-label="Layout">
+                <button class="view-btn" type="button" id="viewGrid" aria-pressed="true" aria-label="Card view" title="Card view">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </button>
+                <button class="view-btn" type="button" id="viewList" aria-pressed="false" aria-label="List view" title="List view">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="filter-row">
@@ -1047,6 +1038,37 @@
         </div>
 
         <div class="grid" id="toolGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============ Live Showcase (PlayMCP 7종 실사례) ============ -->
+    <section class="showcase is-collapsed" id="showcase" aria-label="Live Showcase — verified case studies">
+      <div class="wrap">
+        <div class="showcase-panel">
+          <div class="showcase-head">
+            <span class="showcase-kicker"><span class="star" aria-hidden="true">★</span> Live Showcase · Verified Case Study</span>
+            <h2>7 Korea-focused MCP servers, verified live on Kakao PlayMCP</h2>
+            <p>
+              Independent Korean servers published on Kakao PlayMCP (protocol <code>2025-06-18</code>, public since 2026-12-19).
+              Every endpoint was called live on 2027-01-01 with MCP <code>initialize</code> + <code>tools/list</code>:
+              HTTP 200, <strong>34 tools</strong> listed in total. No login, no API key, no payment.
+            </p>
+            <div class="showcase-chips">
+              <span class="chip chip-showcase">★ Live Showcase</span>
+              <span class="chip chip-casestudy">Verified Case Study</span>
+              <span class="chip chip-verified">HTTP 200 · MCP protocol 2025-06-18</span>
+              <span class="chip chip-time">34 tools listed live</span>
+            </div>
+          </div>
+          <div class="showcase-grid" id="showcaseGrid" aria-live="polite"></div>
+          <div class="showcase-foot">
+            <span>Not a paid placement: <code>featured</code> is <code>false</code> for all 7 — these listings are here because the endpoints answered live.</span>
+            <span class="showcase-foot-links">
+              <button class="link-btn" type="button" id="showcaseToggle" aria-expanded="false" aria-controls="showcaseGrid">Show all 7 servers ↓</button>
+              <a class="link-btn" href="categories/korea-local-life-mcp-servers.html" data-keep-utm>Open the static Korea-focused collection page →</a>
+            </span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1134,7 +1156,7 @@
   <div class="modal-backdrop" id="detailBackdrop" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" id="detailModal">
       <div class="modal-header">
-        <div class="monogram" id="detailMonogram" aria-hidden="true">P</div>
+        <span class="card-logo detail-logo is-letter" id="detailMonogram" aria-hidden="true"><img id="detailLogoImg" alt="" width="44" height="44" hidden><span class="logo-letter" id="detailLogoLetter">P</span></span>
         <div class="modal-title-wrap">
           <span class="card-cat" id="detailCategory">Category</span>
           <h2 class="modal-title" id="detailTitle">Tool name</h2>
@@ -1166,6 +1188,23 @@
           <div class="fact"><dt>Author</dt><dd id="detailAuthor">—</dd></div>
           <div class="fact"><dt>License</dt><dd id="detailLicense">—</dd></div>
         </dl>
+
+        <section class="install" id="detailInstall" aria-label="Setup and configuration">
+          <div class="install-head">
+            <p class="modal-section-label" id="detailInstallLabel">Setup &amp; config</p>
+            <span class="install-badge" id="detailInstallBadge" hidden>Verified remote URL</span>
+          </div>
+          <div class="install-tabs" id="detailInstallTabs" role="tablist" aria-label="Configuration snippet by client"></div>
+          <pre class="snippet" id="detailInstallSnippet" tabindex="0"><code id="detailInstallCode"></code></pre>
+          <div class="install-foot">
+            <span class="note" id="detailInstallNote"></span>
+            <span class="install-actions">
+              <a class="btn btn-outline btn-sm" id="detailInstallDocs" href="#" target="_blank" rel="noopener noreferrer">View official setup ↗</a>
+              <button class="btn btn-primary btn-sm" type="button" id="detailInstallCopy">Copy config</button>
+            </span>
+          </div>
+          <p class="install-plainstack" id="detailInstallPlain">Prefer to search this directory from your assistant? Add <strong>Plainstack's own remote MCP server</strong> — 4 read-only tools (<code>search_tools</code>, <code>list_categories</code>, <code>get_tool</code>, <code>get_submit_info</code>). <button class="link-btn" type="button" id="detailPlainCopy">Copy Plainstack config</button></p>
+        </section>
 
         <p class="modal-section-label" id="detailClientsLabel">Compatible clients (as documented by the vendor)</p>
         <div class="client-chips" id="detailClients"></div>

@@ -41,6 +41,10 @@
 /config.js
   Cache-Control: public, max-age=60, must-revalidate
 
+# Static 36px logo marks (v16) — small immutable-ish SVGs, 1 day like other unhashed images
+/logos/*
+  Cache-Control: public, max-age=86400, must-revalidate
+
 /utm.js
   Cache-Control: public, max-age=86400, must-revalidate
 

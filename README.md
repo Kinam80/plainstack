@@ -13,6 +13,7 @@ A static, no-build directory of verified MCP servers and AI skills for non-devel
 | `data/tools.json` | The tool directory data (52 entries) |
 | `app.js`, `page.js`, `utm.js` | Client-side directory UI, static-page helpers, outbound UTM tagging (no cookies, no requests) |
 | `config.js` | Runtime configuration — site URL, live checkout URLs, contact email, prices, analytics |
+| `logos/*.svg` | 36px vector monogram marks for every listing (`/logos/<id>.svg`, static, no CDN) |
 | `styles.css`, `favicon.svg`, `og-image-v1.2.png` | Styling and share assets (OG/Twitter card is `og-image-v1.2.png`; `og-image.png` is kept for rollback) |
 | `404.html`, `robots.txt`, `sitemap.xml`, `.nojekyll` | GitHub Pages plumbing |
 
@@ -71,8 +72,8 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
   when a different category, a search term, or a difficulty/pricing/client facet is active.
 - **Sponsor placement on every collection page:** `page.js` loads the same `placements.json` and renders the active
   `kind: "sponsor"` banner above the grid on the home page **and** on all five static collection pages. When no sponsor is
-  active the home page shows a slim “Sponsor slot open — 1 spot … · See what it includes →” line (no blank hole, no
-  “No sponsors yet” copy). Paid copy on the site and on Gumroad now lists only what is actually delivered: no logo upload,
+  active the home page shows a slim neutral “Open sponsor slot — 1 spot above this directory · $299/mo →” line (no blank
+  hole, no “No sponsors yet” copy, and no “Sponsored” label without a sponsor). Paid copy on the site and on Gumroad now lists only what is actually delivered: no logo upload,
   no click/UTM report, no newsletter.
 - **No guessed facts on extra tools:** `normalizeExtraTool` no longer invents `Freemium` / `No-Code` / `~5 min`. Missing
   pricing, difficulty, setup time, author, license or clients become empty → chips are hidden on cards and the detail modal
@@ -89,3 +90,39 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
   `last_verified` was refreshed to 2027-01-01 after re-checking all 52 links (web HTTP 200, MCP 7/7 initialize + tools/list).
 - **Loading:** `EXTRA_TOOLS_TIMEOUT_MS` 9000 and `PLACEMENTS_TIMEOUT_MS` 8000; extra tools arriving on the unfiltered view are
   appended in place (`.card-enter` fade-in) instead of re-rendering the grid, so the 52 → 64 merge no longer flashes.
+
+## v16 upgrade 2027-01-01 (QA residuals + UI benchmark Top 5)
+
+- **Static collection pages rebuilt** (5 pages, generated from `data/tools.json` + the live `extra-tools.json`):
+  the exact same tag dictionary as the home page (`UI`, `PDF`, `OCR`, `GA4`, `SQL`, `DNS`, `No-Code`, `CI/CD`,
+  `MBTI Quiz`, `To-Do`, `TikTok`, …) — no `Pdf`/`Ocr`/`ui`/`no Code`/`ci cd`/`to do` leftovers; Live Showcase MCP
+  cards now say *“MCP endpoint answered initialize + tools/list over POST (HTTP 200) on 2027-01-01”* instead of the old
+  “Official link returned HTTP 200” tooltip; 36px logos; unified header (`Sponsor`, `v1.2`, `+ Submit free`).
+- **Featured pins on collection pages:** `page.js` reads the same `placements.json`; an active `kind: "featured"` record
+  is pinned at the top of a collection page when its `category` matches a category collection (Korea, Finance) or when
+  its link matches one of the tools listed on that page. `Sponsor` banner behaviour unchanged.
+- **Home empty Sponsor state:** neutral *“Open sponsor slot — 1 spot above this directory · $299/mo →”* button; the
+  `Sponsored` label only ever appears with a real active sponsor.
+- **About / fallback / header cleanup:** `about.html` “Who runs it” names the plain editorial team + contact inbox;
+  static hero fallback `#statTools` is `64`; the 4 info pages share the home header (same height, nav links incl.
+  `Sponsor` → `/#sponsor`, `v1.2` badge, theme toggle, `+ Submit free` → `/#submit-free`).
+- **U1 — hero search + ⌘K:** a search box sits in the first fold under the hero lede (`#heroQ`, placeholder shows the
+  live tool count). First keystroke glides to the directory and hands typing to the sticky toolbar search; `Ctrl+K` /
+  `⌘K` focuses the hero box when it is on screen, otherwise the toolbar search. The Live Showcase section moved below
+  the directory grid and collapses to 3 cards with a “Show all 7 servers ↓” toggle.
+- **U2 — setup & config block in the detail modal:** verified remote MCP endpoints (`mcp_endpoint` — the 7 Live
+  Showcase servers) get `Cursor` / `Claude Desktop` (`npx -y mcp-remote <url>`) / `Generic MCP` JSON tabs and one-click
+  **Copy config**. Every other tool shows a single honest **View official setup** tab (no invented commands) with the
+  vendor link and a **Copy setup link** button. Every modal also offers a one-click config for Plainstack's own remote
+  MCP (`https://api.hancum.com/api/plainstack/mcp`, 4 read-only tools — `PLAINSTACK_MCP` in `config.js`).
+- **U3 — 36px logos:** `logos/<id>.svg` (64 vector monogram marks, static, CSP `'self'`-safe) on every card, collection
+  card and detail modal header; a missing file falls back to the letter monogram (no broken image icon). `/logos/*`
+  gets a 1-day cache header.
+- **U4 — sort + list view:** sort options now include `Featured first`, `Newest`, `Recently verified` (driven by
+  `added_at` / `verified_at` / `created_at` on live extra tools, stable original order for tools without a date);
+  `Name (A–Z)`, `Fastest`, `Easiest`, `Free first` kept. A card/list toggle (`#viewGrid` / `#viewList`) switches the
+  grid to a compact one-line-per-tool list and is remembered in `localStorage` (`plainstack-view`).
+- **U5 — mobile & contrast:** ≤760px `.pill` 40px, `.icon-btn` 44px, `.btn-sm` 40px, search/sort 44px, install tabs and
+  modal close 40px; the toolbar stays sticky below the header while scrolling and filter rows scroll horizontally.
+  Tokens raised to WCAG AA: dark `--ink-3 #8b8b95` (5.25:1+), light `--ink-3 #6b6b74` (4.8:1+), light `--accent
+  #047857` (4.99:1+), light `--accent-2 #065f46`.

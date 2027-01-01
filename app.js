@@ -19,7 +19,8 @@
     pricing: new Set(),
     clients: new Set(),
     showcase: new Set(),
-    sort: "recommended"
+    sort: "recommended",
+    view: "grid"
   };
 
   var tools = [];
@@ -43,7 +44,8 @@
   /* Tag labels: acronyms and brand names keep their real casing (MCP, AEO, GA4, TikTok, No-Code…). */
   var TAG_PHRASES = {
     "no-code": "No-Code", "low-code": "Low-Code", "no-code-database": "No-Code Database",
-    "ci-cd": "CI/CD", "mbti-quiz": "MBTI Quiz", "ai-visibility": "AI Visibility", "ai visibility": "AI Visibility"
+    "ci-cd": "CI/CD", "mbti-quiz": "MBTI Quiz", "ai-visibility": "AI Visibility", "ai visibility": "AI Visibility",
+    "to-do": "To-Do", "to do": "To-Do"
   };
   var TAG_WORDS = {
     ai: "AI", aeo: "AEO", api: "API", cd: "CD", ci: "CI", cms: "CMS", crm: "CRM", css: "CSS", dns: "DNS",
@@ -132,6 +134,22 @@
   function knownMin(m) { return (typeof m === "number" && isFinite(m) && m > 0) ? m : 9999; }
   function knownRank(order, v) { return Object.prototype.hasOwnProperty.call(order, v) ? order[v] : 99; }
 
+  function dateMs(v) {
+    if (v == null || v === "") return 0;
+    var t = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(String(v));
+    return isFinite(t) ? t : 0;
+  }
+  /* Newest = tools that carry an explicit added/submitted date (live intake listings) first. */
+  function addedRank(t) {
+    if (t._added_ms) return t._added_ms;
+    if (t._extra) return dateMs(t.submitted_at) || dateMs(t.last_verified);
+    return 0;
+  }
+  function verifiedRank(t) {
+    if (t._verified_ms) return t._verified_ms;
+    return dateMs(t.last_verified);
+  }
+
   function sortList(list) {
     var arr = list.slice();
     if (state.sort === "name") {
@@ -145,6 +163,21 @@
     } else if (state.sort === "freefirst") {
       arr.sort(function (a, b) {
         return (knownRank(PRICE_ORDER, a.pricing) - knownRank(PRICE_ORDER, b.pricing)) || a.name.localeCompare(b.name);
+      });
+    } else if (state.sort === "featured") {
+      arr.sort(function (a, b) { return ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)) || (a._idx - b._idx); });
+    } else if (state.sort === "newest") {
+      arr.sort(function (a, b) {
+        var da = addedRank(a), db = addedRank(b);
+        if (!!da !== !!db) return db ? 1 : -1;
+        if (da && db && db !== da) return db - da;
+        return a._idx - b._idx;
+      });
+    } else if (state.sort === "verified") {
+      arr.sort(function (a, b) {
+        var da = verifiedRank(a), db = verifiedRank(b);
+        if (db !== da) return db - da;
+        return a._idx - b._idx;
       });
     } else {
       arr.sort(function (a, b) { return ((b.featured ? 1 : 0) - (a.featured ? 1 : 0)) || (a._idx - b._idx); });
@@ -215,6 +248,10 @@
     return '<div class="showcase-tools"><span class="showcase-tools-count">' + esc(t.tool_count) + ' MCP tools listed live</span><span class="showcase-tools-names">' + names + more + '</span></div>';
   }
 
+  function logoHTML(t) {
+    return '<span class="card-logo"><img src="logos/' + encodeURIComponent(t.id) + '.svg" alt="" width="36" height="36" loading="lazy" decoding="async" data-logo="' + esc(t.id) + '"><span class="logo-letter" aria-hidden="true">' + esc(monogram(t.name)) + '</span></span>';
+  }
+
   function cardHTML(t, opts) {
     opts = opts || {};
     var tags = (t.workflow_tags || []).slice(0, 3).map(function (tag) {
@@ -235,7 +272,7 @@
     return '' +
       '<article class="card' + (t.case_study ? ' showcase-card' : '') + (opts.enter ? ' card-enter' : '') + '" role="button" tabindex="0" data-id="' + esc(t.id) + '" aria-label="Open details for ' + esc(t.name) + '">' +
         '<div class="card-top">' +
-          '<div class="monogram" aria-hidden="true">' + esc(monogram(t.name)) + '</div>' +
+          logoHTML(t) +
           '<div class="card-heading">' +
             '<span class="card-cat">' + esc(t.category) + '</span>' +
             '<h3 class="card-title">' + esc(t.name) + '</h3>' +
@@ -258,6 +295,8 @@
     if (count) count.textContent = list.length;
     var stat = $("#statShowcase");
     if (stat) stat.textContent = list.length;
+    var sec = $("#showcase"), toggle = $("#showcaseToggle");
+    if (sec && toggle && sec.classList.contains("is-collapsed")) toggle.textContent = "Show all " + list.length + " servers ↓";
   }
 
   /* ---------------- Featured placements pinned inside the directory grid ----------------
@@ -337,10 +376,13 @@
     if (p.get("diff")) p.get("diff").split("|").forEach(function (v) { state.difficulty.add(v); });
     if (p.get("price")) p.get("price").split("|").forEach(function (v) { state.pricing.add(v); });
     if (p.get("client")) p.get("client").split("|").forEach(function (v) { state.clients.add(v); });
-    if (p.get("sort")) state.sort = p.get("sort");
+    var allowedSorts = ["recommended", "featured", "newest", "verified", "name", "fastest", "easiest", "freefirst"];
+    state.sort = allowedSorts.indexOf(p.get("sort")) !== -1 ? p.get("sort") : "recommended";
     $("#searchInput").value = state.q;
+    if ($("#heroQ")) $("#heroQ").value = state.q;
     $("#sortSelect").value = state.sort;
     $("#searchField").classList.toggle("has-value", !!state.q);
+    if ($("#heroSearchForm")) $("#heroSearchForm").classList.toggle("has-value", !!state.q);
     $$("[data-facet]").forEach(function (b) {
       var set = state[b.getAttribute("data-facet")];
       b.setAttribute("aria-pressed", set.has(b.getAttribute("data-value")) ? "true" : "false");
@@ -440,7 +482,7 @@
     backdrop.classList.remove("open");
     backdrop.setAttribute("aria-hidden", "true");
     document.body.classList.remove("no-scroll");
-    if (which === "detail" && window.location.hash) {
+    if ((which === "detail" || which === "sponsor" || which === "free") && window.location.hash && (which === "detail" || window.location.hash === "#sponsor" || window.location.hash === "#submit-free")) {
       try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
     }
     activeModal = null;
@@ -451,7 +493,17 @@
     var t = byId[id];
     if (!t) return;
     currentDetail = t;
-    $("#detailMonogram").textContent = monogram(t.name);
+    var dLogo = $("#detailMonogram"), dImg = $("#detailLogoImg"), dLetter = $("#detailLogoLetter");
+    if (dLetter) dLetter.textContent = monogram(t.name);
+    if (dLogo) dLogo.classList.add("is-letter");
+    if (dImg) {
+      dImg.hidden = false;
+      dImg.style.display = "";
+      dImg.onload = function () { dImg.style.display = ""; if (dLogo) dLogo.classList.remove("is-letter"); };
+      dImg.onerror = function () { dImg.style.display = "none"; if (dLogo) dLogo.classList.add("is-letter"); };
+      dImg.src = "logos/" + encodeURIComponent(t.id) + ".svg";
+      dImg.alt = "";
+    }
     $("#detailCategory").textContent = t.category;
     $("#detailTitle").textContent = t.name;
     var ownTagline = !t._taglineFromDescription && !!t.tagline && t.tagline !== t.description;
@@ -585,8 +637,76 @@
       detailUpsell.hidden = !canUpsell;
     }
 
+    renderInstall(t);
     openModal("detail");
     track("detail_open", { tool: t.id, showcase: !!t.case_study });
+  }
+
+  /* ---------------- Setup & config block (detail modal) ----------------
+     Only verified remote MCP endpoints get a ready-to-paste JSON snippet.
+     Every other listing falls back to an honest "View official setup" tab —
+     no install command is ever guessed. */
+  var installState = { toolId: null, tab: "official", snippets: {}, docsUrl: "" };
+  function plainstackMcpConfig() {
+    var url = (CFG.PLAINSTACK_MCP && CFG.PLAINSTACK_MCP.url) ? String(CFG.PLAINSTACK_MCP.url) : "https://api.hancum.com/api/plainstack/mcp";
+    var obj = { mcpServers: {} };
+    obj.mcpServers.plainstack = { type: "http", url: url };
+    return JSON.stringify(obj, null, 2);
+  }
+  function snippetFor(tab, key, url) {
+    var obj = { mcpServers: {} };
+    if (tab === "claude-desktop") obj.mcpServers[key] = { command: "npx", args: ["-y", "mcp-remote", url] };
+    else if (tab === "cursor") obj.mcpServers[key] = { url: url };
+    else obj.mcpServers[key] = { type: "http", url: url };
+    return JSON.stringify(obj, null, 2);
+  }
+  function applyInstallTab(tabKey) {
+    installState.tab = tabKey;
+    var codeEl = $("#detailInstallCode");
+    if (codeEl) codeEl.textContent = installState.snippets[tabKey] || "";
+    $$("[data-install-tab]").forEach(function (b) {
+      var on = b.getAttribute("data-install-tab") === tabKey;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+  function renderInstall(t) {
+    var section = $("#detailInstall");
+    if (!section) return;
+    var tabsEl = $("#detailInstallTabs"), noteEl = $("#detailInstallNote"), copyBtn = $("#detailInstallCopy"), docs = $("#detailInstallDocs"), badge = $("#detailInstallBadge");
+    var url = (typeof t.mcp_endpoint === "string" && /^https:\/\/\S+$/i.test(t.mcp_endpoint.trim())) ? t.mcp_endpoint.trim() : "";
+    var docsUrl = t.official_url || t.repo_url || "";
+    installState = { toolId: t.id, tab: "official", snippets: {}, docsUrl: docsUrl };
+    var tabs = [];
+    if (url) {
+      var key = String(t.id || "tool").replace(/[^A-Za-z0-9._-]/g, "") || "tool";
+      installState.snippets["cursor"] = snippetFor("cursor", key, url);
+      installState.snippets["claude-desktop"] = snippetFor("claude-desktop", key, url);
+      installState.snippets["generic"] = snippetFor("generic", key, url);
+      installState.tab = "cursor";
+      installState.docsUrl = t.official_url || url;
+      tabs = [["cursor", "Cursor"], ["claude-desktop", "Claude Desktop"], ["generic", "Generic MCP"]];
+      if (badge) badge.hidden = false;
+      if (noteEl) noteEl.textContent = "Remote endpoint verified live " + (t.last_verified || LAST_CHECKED) + " (initialize + tools/list). Inspect any command or URL before you connect.";
+      if (copyBtn) { copyBtn.hidden = false; copyBtn.textContent = "Copy config"; }
+      if (docs) { docs.hidden = false; docs.href = installState.docsUrl; docs.textContent = "View official setup ↗"; }
+    } else {
+      installState.snippets["official"] = "# Plainstack has not verified a ready-to-paste config for this tool yet.\n# Setup steps differ by client and account — follow the vendor's guide:\n# " + (docsUrl || "official page");
+      tabs = [["official", "View official setup"]];
+      installState.tab = "official";
+      if (badge) badge.hidden = true;
+      if (noteEl) noteEl.textContent = "No verified config snippet yet — the official setup guide has the current steps.";
+      if (copyBtn) { copyBtn.hidden = false; copyBtn.textContent = "Copy setup link"; }
+      if (docs) { docs.hidden = !docsUrl; if (docsUrl) docs.href = docsUrl; docs.textContent = "View official setup ↗"; }
+    }
+    if (tabsEl) {
+      tabsEl.innerHTML = tabs.map(function (tb) {
+        var active = tb[0] === installState.tab;
+        return '<button class="install-tab' + (active ? " is-active" : "") + '" type="button" role="tab" data-install-tab="' + esc(tb[0]) + '" aria-selected="' + (active ? "true" : "false") + '">' + esc(tb[1]) + '</button>';
+      }).join("");
+    }
+    applyInstallTab(installState.tab);
+    section.hidden = false;
   }
 
   function copyToClipboard(text, done, fail) {
@@ -946,16 +1066,101 @@
   function wire() {
     // Search
     var search = $("#searchInput");
+    var heroForm = $("#heroSearchForm");
+    var heroQ = $("#heroQ");
     var debounce;
+    function syncSearchInputs(q) {
+      state.q = q || "";
+      if (search.value !== state.q) search.value = state.q;
+      if (heroQ && heroQ.value !== state.q) heroQ.value = state.q;
+      $("#searchField").classList.toggle("has-value", !!state.q);
+      if (heroForm) heroForm.classList.toggle("has-value", !!state.q);
+      if (!state.q) state._heroJumped = false;
+    }
+    function scrollBrowseIntoView() {
+      var b = $("#browse");
+      if (b && b.scrollIntoView) b.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function focusToolbarSearch() {
+      try { search.focus({ preventScroll: true }); } catch (e) { try { search.focus(); } catch (e2) {} }
+      try { var n = search.value.length; search.setSelectionRange(n, n); } catch (e) {}
+    }
     search.addEventListener("input", function () {
       clearTimeout(debounce);
+      if (heroQ) heroQ.value = search.value;
+      if (heroForm) heroForm.classList.toggle("has-value", !!search.value);
       $("#searchField").classList.toggle("has-value", !!search.value);
       debounce = setTimeout(function () { state.q = search.value.trim(); render(); }, 90);
     });
     $("#searchClear").addEventListener("click", function () {
-      search.value = ""; state.q = ""; $("#searchField").classList.remove("has-value"); render(); search.focus();
+      clearTimeout(debounce); syncSearchInputs(""); render(); search.focus();
     });
+    if (heroQ && heroForm) {
+      var heroDebounce;
+      heroQ.addEventListener("input", function () {
+        clearTimeout(heroDebounce);
+        heroForm.classList.toggle("has-value", !!heroQ.value);
+        heroDebounce = setTimeout(function () {
+          var q = heroQ.value.trim();
+          var was = state.q;
+          syncSearchInputs(q);
+          render();
+          /* First keystroke in the hero box: glide down to the directory and hand typing over to the sticky toolbar search. */
+          if (q && !was && !state._heroJumped) {
+            state._heroJumped = true;
+            scrollBrowseIntoView();
+            focusToolbarSearch();
+          }
+        }, 90);
+      });
+      heroForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearTimeout(heroDebounce);
+        syncSearchInputs(heroQ.value.trim());
+        render();
+        scrollBrowseIntoView();
+        focusToolbarSearch();
+      });
+    }
     $("#sortSelect").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
+
+    /* Layout toggle: card grid <-> compact list (remembered in localStorage) */
+    var viewGridBtn = $("#viewGrid"), viewListBtn = $("#viewList");
+    function applyView(v) {
+      state.view = v === "list" ? "list" : "grid";
+      var grid = $("#toolGrid");
+      if (grid) grid.classList.toggle("is-list", state.view === "list");
+      if (viewGridBtn) viewGridBtn.setAttribute("aria-pressed", state.view === "grid" ? "true" : "false");
+      if (viewListBtn) viewListBtn.setAttribute("aria-pressed", state.view === "list" ? "true" : "false");
+      try { localStorage.setItem("plainstack-view", state.view); } catch (e) {}
+    }
+    if (viewGridBtn) viewGridBtn.addEventListener("click", function () { applyView("grid"); track("view_toggle", { view: "grid" }); });
+    if (viewListBtn) viewListBtn.addEventListener("click", function () { applyView("list"); track("view_toggle", { view: "list" }); });
+    var storedView = null;
+    try { storedView = localStorage.getItem("plainstack-view"); } catch (e) {}
+    applyView(storedView === "list" ? "list" : "grid");
+
+    /* Showcase: collapsed to 3 cards by default, expandable */
+    var showcaseToggle = $("#showcaseToggle");
+    if (showcaseToggle) {
+      showcaseToggle.addEventListener("click", function () {
+        var sec = $("#showcase");
+        if (!sec) return;
+        var collapsed = sec.classList.toggle("is-collapsed");
+        showcaseToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        var n = sec.querySelectorAll("#showcaseGrid .card").length || 7;
+        showcaseToggle.textContent = collapsed ? "Show all " + n + " servers ↓" : "Show fewer ↑";
+      });
+    }
+
+    /* Logo fallback: if a static logo file is missing, show the letter monogram instead (no broken image icon) */
+    document.addEventListener("error", function (e) {
+      var img = e.target;
+      if (img && img.tagName === "IMG" && img.closest) {
+        var box = img.closest(".card-logo");
+        if (box) { box.classList.add("is-letter"); img.style.display = "none"; }
+      }
+    }, true);
 
     // Delegated clicks
     document.addEventListener("click", function (e) {
@@ -998,7 +1203,7 @@
       var clear = e.target.closest("[data-clear]");
       if (clear) {
         var kind2 = clear.getAttribute("data-clear");
-        if (kind2 === "q") { state.q = ""; search.value = ""; $("#searchField").classList.remove("has-value"); }
+        if (kind2 === "q") { state.q = ""; search.value = ""; $("#searchField").classList.remove("has-value"); if ($("#heroQ")) $("#heroQ").value = ""; if ($("#heroSearchForm")) $("#heroSearchForm").classList.remove("has-value"); state._heroJumped = false; }
         else if (kind2 === "category") { state.categories.delete(clear.getAttribute("data-value")); renderCategoryChips(); }
         else if (kind2 === "difficulty" || kind2 === "pricing" || kind2 === "showcase") {
           var f = kind2; var v = clear.getAttribute("data-value"); state[f].delete(v);
@@ -1035,6 +1240,22 @@
       if (e.key === "Escape") {
         if ($("#clientPopover").classList.contains("open")) { closeClients(); return; }
         if (activeModal) { closeModal(); return; }
+      }
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !activeModal && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        var hq = $("#heroQ"), hqVisible = false;
+        if (hq && hq.offsetParent !== null) {
+          var hr = hq.getBoundingClientRect();
+          hqVisible = hr.top < window.innerHeight - 60 && hr.bottom > 70;
+        }
+        var kTarget = hqVisible ? hq : search;
+        if (kTarget === search) {
+          var sr = search.getBoundingClientRect();
+          if (sr.top < 0 || sr.bottom > window.innerHeight) scrollBrowseIntoView();
+        }
+        try { kTarget.focus({ preventScroll: hqVisible }); } catch (err) { kTarget.focus(); }
+        kTarget.select();
+        return;
       }
       if (e.key === "/" && !activeModal) {
         var tag = (document.activeElement && document.activeElement.tagName) || "";
@@ -1077,6 +1298,20 @@
       $("#clientTrigger").setAttribute("aria-expanded", "false");
     }
     document.addEventListener("click", function () { closeClients(); });
+
+    // Detail modal: setup/config tabs + copy buttons
+    $("#detailInstallTabs").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-install-tab]");
+      if (b) applyInstallTab(b.getAttribute("data-install-tab"));
+    });
+    $("#detailInstallCopy").addEventListener("click", function () {
+      if (!installState.toolId) return;
+      if (installState.tab === "official") { copyToClipboard(installState.docsUrl || "", function () { toast("Setup link copied"); }); return; }
+      copyToClipboard(installState.snippets[installState.tab] || "", function () { toast("Config copied"); });
+    });
+    $("#detailPlainCopy").addEventListener("click", function () {
+      copyToClipboard(plainstackMcpConfig(), function () { toast("Plainstack config copied"); });
+    });
 
     // Modal close buttons & backdrops
     $("#detailClose").addEventListener("click", closeModal);
@@ -1172,6 +1407,9 @@
   function clearAll() {
     state.q = ""; state.categories.clear(); state.difficulty.clear(); state.pricing.clear(); state.clients.clear(); state.showcase.clear();
     $("#searchInput").value = ""; $("#searchField").classList.remove("has-value");
+    if ($("#heroQ")) $("#heroQ").value = "";
+    if ($("#heroSearchForm")) $("#heroSearchForm").classList.remove("has-value");
+    state._heroJumped = false;
     $$("[data-facet]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
     renderCategoryChips(); renderClientOptions(); render();
   }
@@ -1346,7 +1584,7 @@
     var href = outboundTag(p.url, "placement_" + p.id);
     return '<a class="placement-card featured-pin" href="' + esc(href) + '" target="_blank" rel="sponsored noopener noreferrer" data-placement="' + esc(p.id) + '" data-outbound="placement" data-placement-category="' + esc(p.category || "") + '" aria-label="Featured placement: ' + esc(p.name) + '">' +
       '<div class="card-top">' +
-        '<div class="monogram" aria-hidden="true">' + esc(monogram(p.name)) + '</div>' +
+        '<span class="card-logo is-letter" aria-hidden="true"><span class="logo-letter">' + esc(monogram(p.name)) + '</span></span>' +
         '<div class="card-heading">' +
           '<span class="card-cat">' + esc(p.category || "Featured tool") + '</span>' +
           '<h3 class="card-title">' + esc(p.name) + '</h3>' +
@@ -1374,9 +1612,8 @@
     /* Empty sponsor state: no “No sponsors yet” hole — a slim, intentional line that
        says the single slot is open and opens the Sponsor details modal. */
     return '<button class="sponsor-open-slot" type="button" data-open-sponsor>' +
-      '<span class="placement-label">Sponsored</span>' +
-      '<span class="sponsor-open-copy"><strong>Sponsor slot open</strong> — 1 spot above this directory, $299/mo launch price.</span>' +
-      '<span class="sponsor-open-cta">See what it includes →</span>' +
+      '<span class="sponsor-open-copy"><strong>Open sponsor slot</strong> — 1 spot above this directory</span>' +
+      '<span class="sponsor-open-cta">$299/mo →</span>' +
     '</button>';
   }
 
@@ -1464,7 +1701,7 @@
      (top-level JSON array, whitelisted public fields only).
      · Off unless config.js EXTRA_TOOLS_API is set (default "").
      · Loaded AFTER the built-in directory paints, so a slow, empty or
-       failing API never blocks or breaks the 52 static tools.
+       failing API never blocks or breaks the 52 curated built-in tools.
      · Every field is normalized and whitelisted; text is escaped on
        render, URLs must be http:// or https://. Records that duplicate a
        built-in tool (id / url / name) or another extra are skipped.
@@ -1583,6 +1820,9 @@
       case_study: false,
       source: extraText(raw.source, 20),
       submitted_at: extraText(raw.submitted_at, 40),
+      mcp_endpoint: extraHttpUrl(raw.mcp_endpoint) || "",
+      _added_ms: dateMs(raw.added_at) || dateMs(raw.created_at) || dateMs(raw.submitted_at),
+      _verified_ms: dateMs(raw.verified_at) || dateMs(raw.last_verified) || dateMs(raw.added_at) || dateMs(raw.created_at),
       _extra: true
     };
   }
@@ -1653,6 +1893,7 @@
     var sc = $("#statCategories"); if (sc) sc.textContent = new Set(tools.map(function (t) { return t.category; })).size;
     var sn = $("#statNoCode"); if (sn) sn.textContent = tools.filter(function (t) { return t.difficulty === "No-Code"; }).length;
     var sl = $("#statLinkChecks"); if (sl) sl.textContent = "broken links · " + tools.length + " links checked " + LAST_CHECKED;
+    var hq = $("#heroQ"); if (hq) hq.placeholder = "Search " + tools.length + " tools — e.g. Notion, email, invoice";
   }
 
   /* Home collection tiles: counts follow the merged directory (built-in + live extra tools)
@@ -1726,6 +1967,8 @@
     wire();
     wireUpsellLinks();
     selectTab("free");
+    if (window.location.hash === "#sponsor") { openModal("sponsor"); track("sponsor_modal_open", {}); }
+    else if (window.location.hash === "#submit-free") openFreeSubmit();
     loadPlacements();
     fetch("data/tools.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })

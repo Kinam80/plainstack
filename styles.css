@@ -13,7 +13,7 @@
   --surface-3: #18181b;
   --ink: #f4f4f5;
   --ink-2: #a1a1aa;
-  --ink-3: #71717a;
+  --ink-3: #8b8b95; /* v16: 5.25:1+ on every dark surface (was #71717a, 3.9:1) */
   --line: #232328;
   --line-2: #2e2e36;
   --line-hover: #3f3f46;
@@ -47,15 +47,15 @@
   --surface-3: #f4f4f5;
   --ink: #09090b;
   --ink-2: #52525b;
-  --ink-3: #71717a;
+  --ink-3: #6b6b74; /* v16: 4.8:1+ on every light surface */
   --line: #e4e4e7;
   --line-2: #d4d4d8;
   --line-hover: #a1a1aa;
-  --accent: #059669;
-  --accent-2: #10b981;
+  --accent: #047857; /* v16: 4.99:1+ on light surfaces (was #059669, 3.6:1) */
+  --accent-2: #065f46;
   --accent-ink: #ffffff;
   --accent-soft: rgba(16, 185, 129, 0.09);
-  --accent-line: rgba(5, 150, 105, 0.30);
+  --accent-line: rgba(4, 120, 87, 0.32);
   --accent-glow: rgba(16, 185, 129, 0.12);
   --danger: #dc2626;
   --danger-soft: rgba(220, 38, 38, 0.08);
@@ -796,3 +796,133 @@ a.sponsor-banner:hover { border-color: var(--accent); transform: translateY(-1px
   .page-card { padding: 18px 16px; border-radius: 14px; }
 }
 [data-theme="light"] .placement-card.featured-pin { background: linear-gradient(180deg, var(--accent-soft), transparent 58%), var(--surface); }
+
+
+/* ==========================================================================
+   v16 — 2027-01-01 upgrade: hero search + ⌘K, setup/config block, 36px logos,
+   Newest / Recently verified sort + list view, mobile touch targets + contrast.
+   Same tokens as v1.2.
+   ========================================================================== */
+
+/* ---------- U1: hero search (in the first fold) + ⌘K ---------- */
+.hero-search {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  width: min(620px, 100%); height: 48px; padding: 0 12px 0 42px; margin: 0 0 18px;
+  border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface);
+  box-shadow: var(--shadow-sm); transition: border-color .15s, box-shadow .15s;
+}
+.hero-search > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-3); pointer-events: none; }
+.hero-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--ink); font-size: 15px; outline: 0; }
+.hero-search input::placeholder { color: var(--ink-3); }
+.hero-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.hero-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.hero-search kbd { flex: none; font: 600 10.5px var(--mono); color: var(--ink-3); border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; background: var(--surface-2); }
+
+/* ---------- U1: collapsible Showcase (moved below the directory grid) ---------- */
+.showcase.is-collapsed .showcase-grid .card:nth-child(n+4) { display: none; }
+.showcase-foot-links { display: inline-flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+#showcase { scroll-margin-top: calc(var(--header-h) + 10px); }
+#browse { scroll-margin-top: calc(var(--header-h) + 8px); }
+
+/* ---------- U2: setup / config block in the detail modal ---------- */
+.install { margin: 0 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); padding: 12px 14px; }
+.install-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.install-head .modal-section-label { margin: 0; }
+.install-badge { font-size: 9.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.install-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.install-tab { border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 550; line-height: 1.35; white-space: nowrap; transition: border-color .14s, background .14s, color .14s; }
+.install-tab:hover { border-color: var(--line-2); color: var(--ink); background: var(--surface-3); }
+.install-tab.is-active, .install-tab[aria-selected="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.snippet { margin: 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; font: 500 12.5px/1.55 var(--mono); color: var(--ink); overflow-x: auto; white-space: pre; tab-size: 2; }
+.install-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.install-foot .note { flex: 1 1 220px; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+.install-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.install-plainstack { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+.install-plainstack strong { color: var(--ink-2); font-weight: 600; }
+.install-plainstack code { font-family: var(--mono); font-size: 10.5px; }
+
+/* ---------- U3: 36px card logos (/logos/<id>.svg, letter monogram fallback) ---------- */
+.card-logo { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; overflow: hidden; background: var(--surface-3); border: 1px solid var(--line); }
+.card-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card-logo .logo-letter { display: none; font-family: var(--mono); font-weight: 600; font-size: 14px; letter-spacing: -0.02em; color: var(--accent); }
+.card-logo.is-letter { background: var(--accent-soft); border-color: var(--accent-line); }
+.card-logo.is-letter .logo-letter { display: block; }
+.card-logo.is-letter img { display: none; }
+.card-logo.detail-logo { width: 44px; height: 44px; border-radius: 11px; }
+.card-logo.detail-logo .logo-letter { font-size: 16px; }
+.modal-header .card-logo.detail-logo { flex: none; }
+
+/* ---------- U4: toolbar controls (sort + view toggle) & compact list view ---------- */
+.toolbar-controls { display: flex; align-items: center; gap: 8px; flex: none; }
+.view-toggle { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
+.view-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--ink-3); padding: 0; transition: background .14s, color .14s; }
+.view-btn svg { width: 16px; height: 16px; }
+.view-btn:hover { color: var(--ink); background: var(--surface-3); }
+.view-btn[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+.grid.is-list { grid-template-columns: 1fr; gap: 8px; }
+.grid.is-list .card { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-areas: "logo main side"; gap: 2px 12px; padding: 10px 14px; align-items: center; }
+.grid.is-list .card .card-top { display: contents; }
+.grid.is-list .card .card-logo { grid-area: logo; align-self: center; }
+.grid.is-list .card .card-heading { grid-area: main; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.grid.is-list .card .card-heading .card-cat { margin: 0; flex: none; }
+.grid.is-list .card .card-title { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.grid.is-list .card .card-badges { grid-area: side; flex-direction: row; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.grid.is-list .card .card-tagline { grid-column: 2 / 4; margin: 0; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grid.is-list .card .card-tags, .grid.is-list .card .showcase-tools { display: none; }
+.grid.is-list .card .card-foot { grid-column: 1 / -1; margin-top: 4px; padding-top: 6px; gap: 5px; }
+.grid.is-list .placement-card.featured-pin { grid-column: auto; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-areas: "logo main side"; gap: 2px 12px; align-items: center; padding: 10px 14px; }
+.grid.is-list .placement-card.featured-pin .card-top { display: contents; }
+.grid.is-list .placement-card.featured-pin .card-logo { grid-area: logo; align-self: center; }
+.grid.is-list .placement-card.featured-pin .card-heading { grid-area: main; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.grid.is-list .placement-card.featured-pin .card-badges { grid-area: side; flex-direction: row; }
+.grid.is-list .placement-card.featured-pin .card-tagline { grid-column: 2 / 4; margin: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.grid.is-list .placement-card.featured-pin .card-foot { grid-column: 1 / -1; margin-top: 4px; padding-top: 6px; }
+
+/* Sponsor empty state: a neutral line — never a — "Sponsored" label with no sponsor */
+.sponsor-open-slot { justify-content: space-between; }
+.sponsor-open-slot .placement-label { display: none; }
+
+/* Static collection pages: the same Featured pin spans two columns like on home */
+.collection-grid .placement-card.featured-pin { grid-column: span 2; }
+
+/* ---------- U5: mobile touch targets (40–44px) · sticky toolbar ---------- */
+@media (max-width: 1020px) {
+  .collection-grid .placement-card.featured-pin { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .hero-search { height: 46px; margin-bottom: 14px; }
+  .hero-search kbd { display: none; }
+  .hero-cta .btn { min-height: 44px; }
+  .toolbar { position: sticky; top: calc(var(--header-h) + 6px); z-index: 40; padding: 10px; margin-bottom: 14px; }
+  .search-row { flex-wrap: wrap; gap: 8px; }
+  .search-field { flex: 1 1 100%; }
+  .search-field input { height: 44px; font-size: 15px; }
+  .toolbar-controls { width: 100%; }
+  .search-row select.sort-select { flex: 1 1 auto; width: auto; min-width: 0; height: 44px; }
+  .view-btn { width: 40px; height: 40px; }
+  .pill { min-height: 40px; padding: 8px 12px; font-size: 13px; border-radius: 9px; }
+  .pill .count { font-size: 11px; }
+  .filter-row { flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 8px -10px 0; padding: 0 10px 2px; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-group { flex: none; flex-wrap: nowrap; gap: 5px; }
+  .filter-label { flex: none; }
+  .chips-scroll { margin: 0 -10px; padding: 0 10px 2px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .header-right .icon-btn { width: 44px; height: 44px; }
+  .header-right .btn-sm { min-height: 40px; padding: 8px 10px; }
+  .btn-sm { min-height: 40px; padding: 8px 12px; }
+  .modal-close { width: 40px; height: 40px; }
+  .client-popover label { min-height: 40px; padding: 9px 9px; }
+  .install-tab { min-height: 40px; padding: 8px 12px; font-size: 12.5px; }
+  .install-actions .btn { min-height: 40px; }
+  .related-grid a { min-height: 40px; padding: 8px 12px; }
+  .active-chip button { width: 24px; height: 24px; }
+  .grid.is-list .card { grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "logo main" "desc desc" "side side" "foot foot"; gap: 4px 10px; }
+  .grid.is-list .card .card-tagline { grid-column: 1 / -1; white-space: normal; }
+  .grid.is-list .card .card-badges { grid-area: side; justify-content: flex-start; }
+  .grid.is-list .placement-card.featured-pin { grid-template-columns: 36px minmax(0, 1fr); }
+  .grid.is-list .placement-card.featured-pin .card-tagline { grid-column: 1 / -1; white-space: normal; }
+  .grid.is-list .placement-card.featured-pin .card-badges { justify-content: flex-start; }
+  .collection-grid .placement-card.featured-pin { grid-column: auto; }
+}
