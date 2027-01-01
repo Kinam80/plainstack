@@ -322,6 +322,7 @@ button { cursor: pointer; }
 .chip-casestudy, .chip-opensource, .chip-freemium, .chip-paid, .chip-lowcode, .chip-developer { color: var(--ink-2); border-color: var(--line); background: transparent; }
 .chip-nocode, .chip-free { color: var(--ink); border-color: var(--line-2); background: var(--surface-2); }
 .chip-time { color: var(--ink-3); border-color: var(--line); background: transparent; }
+.chip-community { color: var(--ink); border-color: var(--line-2); background: var(--surface-2); font-weight: 600; }
 
 .empty {
   grid-column: 1 / -1; text-align: center; padding: 64px 20px; border: 1px dashed var(--line-2);
@@ -717,6 +718,9 @@ a.sponsor-banner:hover { border-color: var(--accent); transform: translateY(-1px
 
 .badge-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
 .badge-share-row .link-btn { font-size: 12px; }
+.upsell-note { margin: 10px 0 0; font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+.upsell-link { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+.upsell-link:hover, .upsell-link:focus-visible { color: var(--accent-2); border-bottom-color: var(--accent); }
 .badge-share-label { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
 .badge-share-sep { color: var(--ink-3); }
 

@@ -190,6 +190,7 @@
     var badges = t._extra
       ? '<span class="chip chip-new" title="New listing added via the Plainstack intake on ' + esc(t.last_verified) + '">✦ New</span>'
       : '<span class="chip chip-verified" title="Official link returned HTTP ' + esc(t.verified_http_status) + ' on ' + esc(t.last_verified) + '">' + ICON_CHECK + 'Verified</span>';
+    if (t._extra && t.source === "community") badges += '<span class="chip chip-community" title="Submitted by its maker through + Submit free">Community</span>';
     if (t.showcase_badge) badges += '<span class="chip chip-showcase">★ ' + esc(t.showcase_badge) + '</span>';
     if (t.case_study) badges += '<span class="chip chip-casestudy">Case Study</span>';
     return '' +
@@ -280,6 +281,22 @@
     $$("[data-facet]").forEach(function (b) {
       var set = state[b.getAttribute("data-facet")];
       b.setAttribute("aria-pressed", set.has(b.getAttribute("data-value")) ? "true" : "false");
+    });
+  }
+
+  /* ---------------- Featured upsell links (free -> paid, same Gumroad URL from config.js) ---------------- */
+  function wireUpsellLinks() {
+    var url = (typeof CFG.CHECKOUT_URL_FEATURED === "string") ? CFG.CHECKOUT_URL_FEATURED.trim() : "";
+    var on = isConfigured(url);
+    var price = (CFG.PRICES && CFG.PRICES.FEATURED_LAUNCH) || 49;
+    [["#detailUpsell", "#detailUpsellLink", "detail"], ["#fsUpsell", "#fsUpsellLink", "free_success"]].forEach(function (pair) {
+      var box = $(pair[0]), link = $(pair[1]);
+      if (!box || !link) return;
+      if (!on) { box.hidden = true; return; }
+      link.setAttribute("href", url);
+      link.textContent = "Feature your tool ($" + price + "/mo) →";
+      box.hidden = false;
+      link.addEventListener("click", function () { track("upsell_featured_click", { from: pair[2] }); });
     });
   }
 
@@ -393,6 +410,7 @@
       (t._extra
         ? '<span class="chip chip-new">✦ New · added ' + esc(t.last_verified) + '</span>'
         : '<span class="chip chip-verified">' + ICON_CHECK + 'Verified ' + esc(t.last_verified) + ' · HTTP ' + esc(t.verified_http_status) + '</span>');
+    if (t._extra && t.source === "community") chips += '<span class="chip chip-community" title="Submitted by its maker through + Submit free">Community</span>';
     if (t.showcase_badge) chips += '<span class="chip chip-showcase">★ ' + esc(t.showcase_badge) + '</span>';
     if (t.case_study) chips += '<span class="chip chip-casestudy">Verified Case Study</span>';
     if (t.affiliate_url) chips += '<span class="chip chip-affiliate">Affiliate</span>';
@@ -448,7 +466,9 @@
     }
 
     var note = t._extra
-      ? 'New listing added via the Plainstack intake on ' + esc(t.last_verified) + ' · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>'
+      ? (t.source === "community"
+        ? 'Community listing — submitted by its maker via + Submit free on ' + esc(t.last_verified) + ' · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>'
+        : 'New listing added via the Plainstack intake on ' + esc(t.last_verified) + ' · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>')
       : t.mcp_endpoint
       ? 'MCP endpoint verified: <strong>initialize + tools/list HTTP 200</strong> on ' + esc(t.last_verified) + ' · ' + esc(t.tool_count || 0) + ' tools listed · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>'
       : 'Link verified HTTP 200 on ' + esc(t.last_verified) + ' · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>';
@@ -477,6 +497,12 @@
       } else {
         badgeRow.hidden = true;
       }
+    }
+    /* Small upsell link under the badge row (hidden for tools that already are Featured) */
+    var detailUpsell = $("#detailUpsell");
+    if (detailUpsell) {
+      var canUpsell = !t.featured && isConfigured(CFG.CHECKOUT_URL_FEATURED);
+      detailUpsell.hidden = !canUpsell;
     }
 
     openModal("detail");
@@ -1462,6 +1488,8 @@
       featured: false,
       affiliate_url: null,
       case_study: false,
+      source: extraText(raw.source, 20),
+      submitted_at: extraText(raw.submitted_at, 40),
       _extra: true
     };
   }
@@ -1570,6 +1598,7 @@
 
   function init() {
     wire();
+    wireUpsellLinks();
     selectTab("free");
     loadPlacements();
     fetch("data/tools.json", { cache: "no-cache" })

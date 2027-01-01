@@ -46,3 +46,16 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
 - Listings are filtered server-side (honeypot, per-IP rate limits, https-only URLs, blocked keywords/secrets,
   duplicates) and appear in `extra-tools.json` (`source: "community"`) right away; a human review happens within 24h.
 - `_headers` CSP allows `https://api.hancum.com` for `img-src` so the badge preview can load.
+
+## Community listings + Featured upsell
+
+- Extra tools merged live from `extra-tools.json` keep their `source` (`community` for self-submitted listings). Community
+  cards and detail modals show a small **Community** chip next to `✦ New`; the detail note reads "Community listing —
+  submitted by its maker via + Submit free".
+- Hero stat and results bar totals are computed from the live merged array (static `data/tools.json` + extras), so the
+  count stays accurate as tools are added. Static `<meta>` / `og:description` / `twitter:description` intentionally no
+  longer carry a fixed tool count (the site says "a hand-verified directory of AI skills & MCP servers").
+- A small upsell line — `Want top placement? Feature your tool ($49/mo) →` — appears on the free-submit success screen
+  and under the badge row in the tool detail modal (hidden for already-Featured tools). Its `href` is set at runtime to
+  `CHECKOUT_URL_FEATURED` from `config.js` (never a hard-coded or generated URL) and opens in a new tab; if that URL is
+  emptied, the upsell is hidden.
