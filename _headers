@@ -28,6 +28,9 @@
 /categories/*
   Cache-Control: public, max-age=0, must-revalidate
 
+/tools/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Long-lived static assets without content hashes: 1 day (safe for CSS/JS/images)
 /styles.css
   Cache-Control: public, max-age=86400, must-revalidate
@@ -36,6 +39,9 @@
   Cache-Control: public, max-age=300, must-revalidate
 
 /page.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/tools.js
   Cache-Control: public, max-age=86400, must-revalidate
 
 /config.js

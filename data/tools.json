@@ -467,7 +467,18 @@
     "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
-    "affiliate_url": null
+    "affiliate_url": null,
+    "mcp_endpoint": "https://mcp.exa.ai/mcp",
+    "protocol_version": "2025-03-26",
+    "server_info_name": "exa-search-server",
+    "server_version": "3.7.0",
+    "tool_count": 2,
+    "tools_listed": [
+      "web_search_exa",
+      "web_fetch_exa"
+    ],
+    "verified_via": "MCP JSON-RPC initialize + tools/list (POST, no auth)",
+    "verification_note": "Live probe 2027-01-01: initialize HTTP 200, tools/list HTTP 200 — 2 tools (web_search_exa, web_fetch_exa). No API key or login required (free rate limit; an Exa API key is optional)."
   },
   {
     "id": "tavily-mcp",
@@ -533,7 +544,19 @@
     "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
-    "affiliate_url": null
+    "affiliate_url": null,
+    "mcp_endpoint": "https://mcp.firecrawl.dev/v2/mcp",
+    "protocol_version": "2025-03-26",
+    "server_info_name": "firecrawl-fastmcp",
+    "server_version": "3.47.0",
+    "tool_count": 3,
+    "tools_listed": [
+      "firecrawl_scrape",
+      "firecrawl_search",
+      "firecrawl_parse"
+    ],
+    "verified_via": "MCP JSON-RPC initialize + tools/list (POST, no auth)",
+    "verification_note": "Live probe 2027-01-01: initialize HTTP 200, tools/list HTTP 200 — 3 tools (firecrawl_scrape, firecrawl_search, firecrawl_parse). Keyless tier for Search, Scrape and Parse; no API key required to start."
   },
   {
     "id": "perplexity-mcp",

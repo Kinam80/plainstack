@@ -926,3 +926,38 @@ a.sponsor-banner:hover { border-color: var(--accent); transform: translateY(-1px
   .grid.is-list .placement-card.featured-pin .card-badges { justify-content: flex-start; }
   .collection-grid .placement-card.featured-pin { grid-column: auto; }
 }
+
+/* ---------- v17: static tool pages (/tools/<id>) + card title links ---------- */
+.card-title a { color: inherit; text-decoration: none; }
+.card-title a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.tool-hero-head { display: flex; gap: 16px; align-items: flex-start; }
+.tool-logo { width: 64px; height: 64px; border-radius: 16px; flex: none; }
+.tool-logo .logo-letter { font-size: 24px; }
+.tool-hero-head .showcase-kicker { margin-bottom: 6px; }
+.tool-body { padding-bottom: 26px; }
+.tool-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.tool-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tool-aside { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 76px; }
+.tool-main .page-card, .tool-aside .page-card { max-width: none; }
+.tool-cta .btn { width: 100%; justify-content: center; margin-top: 8px; }
+.tool-related-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.tool-related-list li { margin: 0; }
+.tool-related-list a { display: block; padding: 7px 8px; border-radius: 8px; font-size: 13.5px; font-weight: 550; color: var(--ink); text-decoration: none; line-height: 1.4; }
+.tool-related-list a:hover { background: var(--surface-3); text-decoration: none; }
+.tool-related-list span { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink-3); margin-top: 1px; }
+.tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tool-badge-preview { margin: 4px 0 14px; }
+.tool-badge-preview img { max-width: 100%; height: auto; display: block; }
+.tool-copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 14px; }
+.tool-snippet-wrap { white-space: pre-wrap; word-break: break-word; margin-bottom: 6px; }
+.tool-h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.tool-main .install { margin: 0; }
+.tool-server-facts { margin-top: 12px; }
+@media (max-width: 920px) {
+  .tool-layout { grid-template-columns: 1fr; }
+  .tool-aside { position: static; }
+}
+@media (max-width: 600px) {
+  .tool-hero-head { flex-direction: column; gap: 10px; }
+  .tool-logo { width: 52px; height: 52px; border-radius: 13px; }
+}

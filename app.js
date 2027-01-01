@@ -606,6 +606,8 @@
       : 'Link verified HTTP 200 on ' + esc(t.last_verified) + ' · Listing ID: <code id="detailId" style="font-family:var(--mono);font-size:11.5px">' + esc(t.id) + '</code>';
     $("#detailNoteText").innerHTML = note;
 
+    var pageLink = $("#detailPage");
+    if (pageLink) { pageLink.href = "/tools/" + encodeURIComponent(t.id); pageLink.setAttribute("data-tool", t.id); }
     $("#detailCopy").onclick = function () { copyShareLink(t.id); };
     if (pushHash) {
       try { window.history.replaceState(null, "", window.location.pathname + window.location.search + "#tool/" + t.id); } catch (e) {}
@@ -1969,6 +1971,7 @@
     selectTab("free");
     if (window.location.hash === "#sponsor") { openModal("sponsor"); track("sponsor_modal_open", {}); }
     else if (window.location.hash === "#submit-free") openFreeSubmit();
+    else if (window.location.hash === "#featured") { selectTab("featured"); openModal("submit"); }
     loadPlacements();
     fetch("data/tools.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })

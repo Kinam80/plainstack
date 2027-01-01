@@ -10,8 +10,10 @@ A static, no-build directory of verified MCP servers and AI skills for non-devel
 | --- | --- |
 | `index.html` | Directory showcase (search, filters, tool detail, listing / sponsor application forms) |
 | `categories/*.html` | Five static SEO collection pages |
+| `tools/*.html` | 64 static per-tool SEO pages — served at the clean URL `/tools/<id>` (unique title/meta/OG, logo, facts, official links, badge copy code, Setup & config JSON for verified remote MCP endpoints) |
 | `data/tools.json` | The tool directory data (52 entries) |
 | `app.js`, `page.js`, `utm.js` | Client-side directory UI, static-page helpers, outbound UTM tagging (no cookies, no requests) |
+| `tools.js` | Static tool page helpers — setup tabs + Copy config / Copy badge (no network) |
 | `config.js` | Runtime configuration — site URL, live checkout URLs, contact email, prices, analytics |
 | `logos/*.svg` | 36px vector monogram marks for every listing (`/logos/<id>.svg`, static, no CDN) |
 | `styles.css`, `favicon.svg`, `og-image-v1.2.png` | Styling and share assets (OG/Twitter card is `og-image-v1.2.png`; `og-image.png` is kept for rollback) |
@@ -126,3 +128,21 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
   modal close 40px; the toolbar stays sticky below the header while scrolling and filter rows scroll horizontally.
   Tokens raised to WCAG AA: dark `--ink-3 #8b8b95` (5.25:1+), light `--ink-3 #6b6b74` (4.8:1+), light `--accent
   #047857` (4.99:1+), light `--accent-2 #065f46`.
+
+## v17 — traffic push 2027-01-01 (Glama connector link, 64 static tool pages, sitemap 10 → 74)
+- **Glama connector backlink:** the home footer, `about.html` (body + footer) and every static page footer now link to
+  `https://glama.ai/mcp/connectors/io.github.Kinam80/plainstack` with the text `Glama connector` (`target="_blank" rel="noopener"`),
+  the requirement for the `punkpeye/awesome-remote-mcp-servers` PR.
+- **U2 expanded 7 → 9:** `exa-mcp` (`https://mcp.exa.ai/mcp`, 2 tools) and `firecrawl-mcp` (`https://mcp.firecrawl.dev/v2/mcp`,
+  3 tools) were re-probed on 2027-01-01 — `initialize` + `tools/list` answered HTTP 200 with no auth — and now carry
+  `mcp_endpoint` + `server_info_name` / `server_version` / `tool_count` / `tools_listed` / `verification_note`, so the
+  detail modal and their tool pages show real Setup & config JSON (Cursor / Claude Desktop / Generic MCP).
+- **64 static tool pages (`/tools/<id>`):** generated from `data/tools.json` (52) + live `extra-tools.json` (12) by
+  `gen_tool_pages_v17.py`. Each page: unique `<title>`, `<meta name="description">`, OG/Twitter tags, canonical clean URL,
+  JSON-LD (`SoftwareApplication` + `BreadcrumbList`), logo, description, "At a glance" facts, workflow tags, clients,
+  official/repo/homepage links, "Listed on Plainstack" badge preview with Markdown + HTML copy code, MCP `Setup & config`
+  tabs + server facts when a verified `mcp_endpoint` exists, related tools, and links to home / `+ Submit free` /
+  `Featured ($49/mo)` (`/#featured` opens the Featured tab). Collection card titles now link to their tool page, and the
+  detail modal has a **Tool page** button (`#detailPage`).
+- **sitemap.xml:** 74 clean URLs (no `.html` redirect paths) — home, 5 categories, about/contact/privacy/terms, 64 tools.
+- **Headers:** `/tools/*` revalidate, `/tools.js` 1-day cache.
