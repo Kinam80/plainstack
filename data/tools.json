@@ -27,7 +27,7 @@
     "repo_url": "https://github.com/makenotion/notion-mcp-server",
     "author": "Notion",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -60,7 +60,7 @@
     ],
     "official_url": "https://linear.app/docs/mcp",
     "author": "Linear",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -90,7 +90,7 @@
     ],
     "official_url": "https://developers.asana.com/docs/using-asanas-mcp-server",
     "author": "Asana",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -120,7 +120,7 @@
     "repo_url": "https://github.com/todoist/todoist-mcp",
     "author": "Todoist",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -148,7 +148,7 @@
     "repo_url": "https://github.com/MarkusPfundstein/mcp-obsidian",
     "author": "MarkusPfundstein",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -178,7 +178,7 @@
     "repo_url": "https://github.com/sooperset/mcp-atlassian",
     "author": "sooperset",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -206,7 +206,7 @@
     "repo_url": "https://github.com/korotovsky/slack-mcp-server",
     "author": "korotovsky",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -234,7 +234,7 @@
     "repo_url": "https://github.com/GongRzhe/Gmail-MCP-Server",
     "author": "GongRzhe",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -266,7 +266,7 @@
     "repo_url": "https://github.com/Softeria/ms-365-mcp-server",
     "author": "Softeria",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -294,7 +294,7 @@
     "repo_url": "https://github.com/lharries/whatsapp-mcp",
     "author": "lharries",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -329,7 +329,7 @@
     "repo_url": "https://github.com/taylorwilsdon/google_workspace_mcp",
     "author": "taylorwilsdon",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -362,7 +362,7 @@
     "repo_url": "https://github.com/haris-musa/excel-mcp-server",
     "author": "haris-musa",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -391,7 +391,7 @@
     "repo_url": "https://github.com/vivekVells/mcp-pandoc",
     "author": "vivekVells",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -427,7 +427,7 @@
     "repo_url": "https://github.com/SylphxAI/anymd",
     "author": "SylphxAI",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -464,7 +464,7 @@
     "repo_url": "https://github.com/exa-labs/exa-mcp-server",
     "author": "Exa",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -496,7 +496,7 @@
     "repo_url": "https://github.com/tavily-ai/tavily-mcp",
     "author": "Tavily",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -530,7 +530,7 @@
     "repo_url": "https://github.com/firecrawl/firecrawl-mcp-server",
     "author": "Firecrawl",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -562,7 +562,7 @@
     "repo_url": "https://github.com/perplexityai/modelcontextprotocol",
     "author": "Perplexity AI",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -591,7 +591,7 @@
     "repo_url": "https://github.com/brave/brave-search-mcp-server",
     "author": "Brave",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -619,7 +619,7 @@
     "repo_url": "https://github.com/nickclyde/duckduckgo-mcp-server",
     "author": "nickclyde",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -652,7 +652,7 @@
     "repo_url": "https://github.com/upstash/context7",
     "author": "Upstash",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -687,7 +687,7 @@
     "repo_url": "https://github.com/apify/apify-mcp-server",
     "author": "Apify",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -717,7 +717,7 @@
     "official_url": "https://developers.figma.com/docs/figma-mcp-server/",
     "repo_url": "https://github.com/figma/mcp-server-guide",
     "author": "Figma",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -744,7 +744,7 @@
     "repo_url": "https://github.com/GLips/Figma-Context-MCP",
     "author": "GLips",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -775,7 +775,7 @@
     "repo_url": "https://github.com/DeepL/deepl-mcp-server",
     "author": "DeepL",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -805,7 +805,7 @@
     "repo_url": "https://github.com/googleanalytics/google-analytics-mcp",
     "author": "Google Analytics",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -834,7 +834,7 @@
     "repo_url": "https://github.com/supabase/mcp",
     "author": "Supabase",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -866,7 +866,7 @@
     "repo_url": "https://github.com/crystaldba/postgres-mcp",
     "author": "crystaldba",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -897,7 +897,7 @@
     "repo_url": "https://github.com/domdomegg/airtable-mcp-server",
     "author": "domdomegg",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -931,7 +931,7 @@
     "repo_url": "https://github.com/stripe/ai",
     "author": "Stripe",
     "license": "MIT (stripe/ai repository)",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -959,7 +959,7 @@
     "repo_url": "https://github.com/XeroAPI/xero-mcp-server",
     "author": "Xero",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -993,7 +993,7 @@
     "repo_url": "https://github.com/pipeboard-co/meta-ads-mcp",
     "author": "Pipeboard",
     "license": "Business Source License 1.1",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1024,7 +1024,7 @@
     ],
     "official_url": "https://zapier.com/mcp",
     "author": "Zapier",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1059,7 +1059,7 @@
     "repo_url": "https://github.com/czlonkowski/n8n-mcp",
     "author": "czlonkowski",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1095,7 +1095,7 @@
     "repo_url": "https://github.com/github/github-mcp-server",
     "author": "GitHub",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1133,7 +1133,7 @@
     "repo_url": "https://github.com/microsoft/playwright-mcp",
     "author": "Microsoft",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1164,7 +1164,7 @@
     "repo_url": "https://github.com/getsentry/toolkit",
     "author": "Sentry",
     "license": "FSL-1.1-Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1193,7 +1193,7 @@
     "repo_url": "https://github.com/cloudflare/mcp-server-cloudflare",
     "author": "Cloudflare",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1226,7 +1226,7 @@
     "official_url": "https://github.com/netlify/netlify-mcp",
     "repo_url": "https://github.com/netlify/netlify-mcp",
     "author": "Netlify",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1256,7 +1256,7 @@
     "repo_url": "https://github.com/anthropics/skills",
     "author": "Anthropic",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1286,7 +1286,7 @@
     "repo_url": "https://github.com/anthropics/skills",
     "author": "Anthropic",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1315,7 +1315,7 @@
     "repo_url": "https://github.com/anthropics/skills",
     "author": "Anthropic",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1345,7 +1345,7 @@
     "repo_url": "https://github.com/anthropics/skills",
     "author": "Anthropic",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1374,7 +1374,7 @@
     "repo_url": "https://github.com/anthropics/skills",
     "author": "Anthropic",
     "license": "Apache-2.0",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1406,7 +1406,7 @@
     "repo_url": "https://github.com/obra/superpowers",
     "author": "obra",
     "license": "MIT",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null
@@ -1435,7 +1435,7 @@
     "official_url": "https://api.hancum.com/mcp-tools",
     "author": "Hancum",
     "license": "Proprietary (hosted MCP server)",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null,
@@ -1459,7 +1459,7 @@
     "locale_note": "Korea-focused · Korean & English tool descriptions, Korean-language results",
     "published_platform": "Kakao PlayMCP (public since 2026-12-19)",
     "verified_via": "MCP JSON-RPC initialize + tools/list (POST, read-only)",
-    "verification_note": "Live probe 2026-12-28: GET 405 (POST-only MCP endpoint, expected), initialize HTTP 200 (protocol 2025-06-18), tools/list HTTP 200 with 7 tools — matches the 7 tools the publisher listed."
+    "verification_note": "Live probe 2027-01-01: GET 405 (POST-only MCP endpoint, expected), initialize HTTP 200, tools/list HTTP 200 with 7 tools — matches the 7 tools the publisher listed."
   },
   {
     "id": "date-time-tools-mcp",
@@ -1484,7 +1484,7 @@
     "official_url": "https://api.hancum.com/mcp-datetime",
     "author": "Hancum",
     "license": "Proprietary (hosted MCP server)",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null,
@@ -1506,7 +1506,7 @@
     "locale_note": "Korea-focused · Korean & English tool descriptions, Korean-language results",
     "published_platform": "Kakao PlayMCP (public since 2026-12-19)",
     "verified_via": "MCP JSON-RPC initialize + tools/list (POST, read-only)",
-    "verification_note": "Live probe 2026-12-28: GET 405, initialize HTTP 200 (protocol 2025-06-18), tools/list HTTP 200 with 5 tools. Caveat from the live tool description: the Korean public-holiday table used by calc_business_days is documented as covering 2025–2027 only."
+    "verification_note": "Live probe 2027-01-01: GET 405, initialize HTTP 200, tools/list HTTP 200 with 5 tools. Caveat from the live tool description: the Korean public-holiday table used by calc_business_days is documented as covering 2025–2027 only."
   },
   {
     "id": "finance-salary-tools-mcp",
@@ -1531,7 +1531,7 @@
     "official_url": "https://api.hancum.com/mcp-finance",
     "author": "Hancum",
     "license": "Proprietary (hosted MCP server)",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null,
@@ -1552,7 +1552,7 @@
     "locale_note": "Korea-focused · Korean & English tool descriptions, Korean-language results",
     "published_platform": "Kakao PlayMCP (public since 2026-12-19)",
     "verified_via": "MCP JSON-RPC initialize + tools/list (POST, read-only)",
-    "verification_note": "Live probe 2026-12-28: GET 405, initialize HTTP 200 (protocol 2025-06-18), tools/list HTTP 200 with 4 tools — matches the publisher's list. The server labels its output as reference estimates at 2026 rates, not financial advice."
+    "verification_note": "Live probe 2027-01-01: GET 405, initialize HTTP 200, tools/list HTTP 200 with 4 tools — matches the publisher's list. The server labels its output as reference estimates at 2026 rates, not financial advice."
   },
   {
     "id": "fortune-saju-tools-mcp",
@@ -1577,7 +1577,7 @@
     "official_url": "https://api.hancum.com/mcp-fortune",
     "author": "Hancum",
     "license": "Proprietary (hosted MCP server)",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null,
@@ -1599,7 +1599,7 @@
     "locale_note": "Korea-focused · Korean & English tool descriptions, Korean-language results",
     "published_platform": "Kakao PlayMCP (public since 2026-12-19)",
     "verified_via": "MCP JSON-RPC initialize + tools/list (POST, read-only)",
-    "verification_note": "Live probe 2026-12-28: GET 405, initialize HTTP 200 (protocol 2025-06-18), tools/list HTTP 200 with 5 tools — matches the publisher's list. 'Inputs are not stored' is the server's own statement in its instructions and was not independently audited."
+    "verification_note": "Live probe 2027-01-01: GET 405, initialize HTTP 200, tools/list HTTP 200 with 5 tools — matches the publisher's list. 'Inputs are not stored' is the server's own statement in its instructions and was not independently audited."
   },
   {
     "id": "fun-quiz-tools-mcp",
@@ -1624,7 +1624,7 @@
     "official_url": "https://api.hancum.com/mcp-fun",
     "author": "Hancum",
     "license": "Proprietary (hosted MCP server)",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null,
@@ -1646,7 +1646,7 @@
     "locale_note": "Korea-focused · Korean & English tool descriptions, Korean-language results",
     "published_platform": "Kakao PlayMCP (public since 2026-12-19)",
     "verified_via": "MCP JSON-RPC initialize + tools/list (POST, read-only)",
-    "verification_note": "Live probe 2026-12-28: GET 405, initialize HTTP 200 (protocol 2025-06-18), tools/list HTTP 200 with 5 tools — matches the publisher's list."
+    "verification_note": "Live probe 2027-01-01: GET 405, initialize HTTP 200, tools/list HTTP 200 with 5 tools — matches the publisher's list."
   },
   {
     "id": "busan-transit-mcp",
@@ -1671,7 +1671,7 @@
     "official_url": "https://api.hancum.com/mcp-busan-transit",
     "author": "Hancum",
     "license": "Proprietary (hosted MCP server)",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null,
@@ -1692,7 +1692,7 @@
     "locale_note": "Korea-focused · Korean & English tool descriptions, Korean-language results",
     "published_platform": "Kakao PlayMCP (public since 2026-12-19)",
     "verified_via": "MCP JSON-RPC initialize + tools/list (POST, read-only)",
-    "verification_note": "Live probe 2026-12-28: GET 405, initialize HTTP 200 (protocol 2025-06-18), tools/list HTTP 200 with 4 tools. Difference from the publisher's short brief: the brief described this server as 'holiday/Sunday timetable based', but the live tool descriptions document real-time bus arrivals (Busan bus information system) and weekday/Saturday/Sunday metro timetables; no holiday table is claimed for this server (the 2025–2027 holiday table is in Date & Time Tools)."
+    "verification_note": "Live probe 2027-01-01: GET 405, initialize HTTP 200, tools/list HTTP 200 with 4 tools. Difference from the publisher's short brief: the brief described this server as 'holiday/Sunday timetable based', but the live tool descriptions document real-time bus arrivals (Busan bus information system) and weekday/Saturday/Sunday metro timetables; no holiday table is claimed for this server (the 2025–2027 holiday table is in Date & Time Tools)."
   },
   {
     "id": "resume-interview-tools-mcp",
@@ -1717,7 +1717,7 @@
     "official_url": "https://api.hancum.com/mcp-resume",
     "author": "Hancum",
     "license": "Proprietary (hosted MCP server)",
-    "last_verified": "2026-12-28",
+    "last_verified": "2027-01-01",
     "featured": false,
     "verified_http_status": 200,
     "affiliate_url": null,
@@ -1738,6 +1738,6 @@
     "locale_note": "Korea-focused · Korean & English tool descriptions, Korean-language results",
     "published_platform": "Kakao PlayMCP (public since 2026-12-19)",
     "verified_via": "MCP JSON-RPC initialize + tools/list (POST, read-only)",
-    "verification_note": "Live probe 2026-12-28: GET 405, initialize HTTP 200 (protocol 2025-06-18), tools/list HTTP 200 with 4 tools. Difference from the publisher's short brief: the brief named three functions (length check, sentence polish, interview questions); the live server lists a fourth tool, extract_job_keywords (job-posting keyword extraction). Busan Transit (4) + this server (4) = 8 tools, as the brief said."
+    "verification_note": "Live probe 2027-01-01: GET 405, initialize HTTP 200, tools/list HTTP 200 with 4 tools. Difference from the publisher's short brief: the brief named three functions (length check, sentence polish, interview questions); the live server lists a fourth tool, extract_job_keywords (job-posting keyword extraction). Busan Transit (4) + this server (4) = 8 tools, as the brief said."
   }
 ]

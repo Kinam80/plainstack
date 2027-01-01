@@ -20,8 +20,8 @@ window.PLAINSTACK_CONFIG = {
   CHECKOUT_URL_FEATURED: "https://hancum.gumroad.com/l/plainstack-featured",
   CHECKOUT_URL_SPONSOR: "https://hancum.gumroad.com/l/plainstack-sponsor",
 
-  /* Optional: a real inbox for "Open in email app". Empty = opens your mail app with a blank recipient. */
-  CONTACT_EMAIL: "",
+  /* The site's public contact inbox for mailto links and the Contact page. */
+  CONTACT_EMAIL: "hancum2080@gmail.com",
 
   /* Prices shown in drafts and the UI (must stay in sync with the plan cards and Gumroad products) */
   PRICES: {
@@ -48,7 +48,7 @@ window.PLAINSTACK_CONFIG = {
      Sponsor placements. The response contract is in API_CONTRACT.md.
      --------------------------------------------------------------------------- */
   PLACEMENTS_API: "https://api.hancum.com/api/plainstack/placements.json",
-  PLACEMENTS_TIMEOUT_MS: 4000,
+  PLACEMENTS_TIMEOUT_MS: 8000,
   PLACEMENTS_MAX_SPONSORS: 1,
 
   /* ---------------------------------------------------------------------------
@@ -61,7 +61,7 @@ window.PLAINSTACK_CONFIG = {
      site stays 100% static. Any failure leaves the built-in tools untouched.
      --------------------------------------------------------------------------- */
   EXTRA_TOOLS_API: "https://api.hancum.com/api/plainstack/extra-tools.json",
-  EXTRA_TOOLS_TIMEOUT_MS: 4000,
+  EXTRA_TOOLS_TIMEOUT_MS: 9000,
 
   /* ---------------------------------------------------------------------------
      FREE SELF-SUBMIT + "Listed on Plainstack" BADGE (0-cost growth loop)

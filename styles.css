@@ -730,3 +730,69 @@ a.sponsor-banner:hover { border-color: var(--accent); transform: translateY(-1px
   .hero-cta-note { flex-basis: 100%; }
   .embed-head .btn-sm { padding: 5px 10px; }
 }
+
+/* ==========================================================================
+   QA patch 2027-01-01 — Featured pin in the grid, smooth extra-tool merge,
+   slim empty Sponsor state, and the static About / Privacy / Terms / Contact
+   pages. Same tokens as v1.2.
+   ========================================================================== */
+@keyframes cardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card-enter { animation: cardIn .28s ease both; }
+
+/* Featured placement (placements.json kind:"featured") pinned on top of its category grid.
+   Larger card = spans two columns on the 3-column grid and a full row on the 2-column grid. */
+.placement-card.featured-pin {
+  grid-column: span 2;
+  border-color: var(--accent-line);
+  background: linear-gradient(180deg, var(--accent-soft), transparent 58%), var(--surface);
+}
+.placement-card.featured-pin .card-title { font-size: 19px; }
+.placement-card.featured-pin .card-tagline { font-size: 14px; }
+@media (max-width: 760px) {
+  .placement-card.featured-pin { grid-column: auto; }
+}
+
+/* Empty Sponsor state: a slim line instead of a blank hole (no "No sponsors yet" copy). */
+.sponsor-open-slot {
+  width: 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 11px 16px; border-radius: 12px; border: 1px dashed var(--line-2);
+  background: var(--bg-2); color: var(--ink-2); text-align: left;
+  transition: border-color .15s ease, background .15s ease;
+}
+.sponsor-open-slot:hover { border-color: var(--accent-line); background: var(--surface); }
+.sponsor-open-slot .placement-label {
+  flex: none; display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-3); background: transparent; border: 1px solid var(--line-2);
+  border-radius: 5px; padding: 2px 7px; white-space: nowrap;
+}
+.sponsor-open-copy { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.5; }
+.sponsor-open-copy strong { color: var(--ink); font-weight: 600; }
+.sponsor-open-cta { flex: none; font-size: 12.5px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+
+/* Static info pages — About / Privacy / Terms / Contact */
+.page-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  padding: 24px 26px; max-width: 860px;
+}
+.page-card h2 { margin: 24px 0 8px; font-size: 16px; letter-spacing: -0.01em; font-weight: 600; color: var(--ink); }
+.page-card h2:first-child { margin-top: 0; }
+.page-card p, .page-card li { color: var(--ink-2); font-size: 14px; line-height: 1.7; }
+.page-card p { margin: 0 0 10px; }
+.page-card ul { margin: 0 0 10px; padding-left: 18px; }
+.page-card li { margin-bottom: 4px; }
+.page-card a { color: var(--accent); font-weight: 500; text-decoration: none; }
+.page-card a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.page-card code { font-family: var(--mono); font-size: 12.5px; }
+.page-card strong { color: var(--ink); }
+.contact-card {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 15px 18px; border: 1px solid var(--accent-line); border-radius: 12px; background: var(--accent-soft);
+  margin: 0 0 14px;
+}
+.contact-card .contact-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 3px; }
+.contact-card .contact-email { font-family: var(--mono); font-size: 14px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+@media (max-width: 760px) {
+  .page-card { padding: 18px 16px; border-radius: 14px; }
+}
+[data-theme="light"] .placement-card.featured-pin { background: linear-gradient(180deg, var(--accent-soft), transparent 58%), var(--surface); }

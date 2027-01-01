@@ -59,3 +59,33 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
   and under the badge row in the tool detail modal (hidden for already-Featured tools). Its `href` is set at runtime to
   `CHECKOUT_URL_FEATURED` from `config.js` (never a hard-coded or generated URL) and opens in a new tab; if that URL is
   emptied, the upsell is hidden.
+
+## QA patch 2027-01-01 (developer-level audit fixes)
+
+- **Contact + legal pages:** `about.html`, `privacy.html`, `terms.html`, `contact.html` (static, linked from every footer and
+  added to `sitemap.xml`). `config.js` `CONTACT_EMAIL` is `hancum2080@gmail.com`; the same address is the only contact shown
+  site-wide (the old `hancum2@gmail.com` address is gone from the site and from both Gumroad products).
+- **Featured placement is real now:** an active `kind: "featured"` record from `placements.json` is pinned at the top of its
+  own workflow category grid (and of the All view) inside `#toolGrid` — larger card (`grid-column: span 2` on desktop), a
+  **Featured** badge, a direct `rel="sponsored"` link, and *"N featured placements pinned on top"* in the results bar. It hides
+  when a different category, a search term, or a difficulty/pricing/client facet is active.
+- **Sponsor placement on every collection page:** `page.js` loads the same `placements.json` and renders the active
+  `kind: "sponsor"` banner above the grid on the home page **and** on all five static collection pages. When no sponsor is
+  active the home page shows a slim “Sponsor slot open — 1 spot … · See what it includes →” line (no blank hole, no
+  “No sponsors yet” copy). Paid copy on the site and on Gumroad now lists only what is actually delivered: no logo upload,
+  no click/UTM report, no newsletter.
+- **No guessed facts on extra tools:** `normalizeExtraTool` no longer invents `Freemium` / `No-Code` / `~5 min`. Missing
+  pricing, difficulty, setup time, author, license or clients become empty → chips are hidden on cards and the detail modal
+  shows `Not specified`; the *Compatible clients* and *Workflow tags* headings are hidden when empty. When a listing has no
+  maker tagline, the card shows the full description (no 119-character cut) and the detail modal shows it once.
+- **Copy + casing:** `~N minutes` (no “(estimate)”), `Describe what the tool helps users finish…`, `Short description — what
+  a non-developer can get done`, accurate MCP wording (“POST `initialize` + `tools/list`”, GET 405 is normal), and
+  “How listings get checked” explains curated (four checks) vs community (auto filters, published right away, human review
+  within 24h). Tags render acronyms/brands properly (`MCP`, `AEO`, `GA4`, `SQL`, `UI`, `No-Code`, `CI/CD`, `MBTI Quiz`,
+  `TikTok`, `CMS`, `Microsoft 365`).
+- **Numbers and dates follow the data:** hero stats, collection tiles (`#colCountKorea/NoCode/Free/Claude/Finance`),
+  `#statLinkChecks`, free-collection page (50 → 59: it now lists the 9 free-tier extra tools), JSON-LD `numberOfItems` 64 /
+  `dateModified` 2027-01-01, `sitemap.xml` `lastmod` 2027-01-01, 404 copy, footer dates, `og:image:type`. `data/tools.json`
+  `last_verified` was refreshed to 2027-01-01 after re-checking all 52 links (web HTTP 200, MCP 7/7 initialize + tools/list).
+- **Loading:** `EXTRA_TOOLS_TIMEOUT_MS` 9000 and `PLACEMENTS_TIMEOUT_MS` 8000; extra tools arriving on the unfiltered view are
+  appended in place (`.card-enter` fade-in) instead of re-rendering the grid, so the 52 → 64 merge no longer flashes.
