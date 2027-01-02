@@ -234,6 +234,6 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
 - **Submit funnel (backend):** new `+ Submit free` submissions are saved as `pending` (hidden from public listing)
   and listed as Verified (auto-probed) only when the live probe passes; failures stay private and are re-probed
   later. Tracking query parameters (`?src=`, `utm_*`) are stripped from public URLs.
-- **CSS/JS:** `styles.css?v=21` across every page; `app.js` loads `VERIFICATION_API` and wires the waitlist modal
+- **CSS/JS:** `styles.css?v=22` across every page; `app.js` loads `VERIFICATION_API` and wires the waitlist modal
   (`__plainstackVerification`, `__plainstackWaitlist` test hooks); `_headers` revalidates `/compare/*`.
 - **No change to v19 behaviour:** cookieless `analytics.js` counting, clean URLs, chip dedupe and the Glama backlink.

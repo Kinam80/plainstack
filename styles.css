@@ -1004,3 +1004,12 @@ a.sponsor-banner:hover { border-color: var(--accent); transform: translateY(-1px
 #waitlistModal .modal-desc { margin-bottom: 12px; }
 #waitlistModal .form-grid { margin-bottom: 6px; }
 #waitlistSuccess .btn { margin-top: 14px; }
+
+/* v22 — keep all 10 measured columns inside the 1200px wrap (no horizontal clip on desktop) */
+.compare-table { font-size: 11.5px; table-layout: auto; }
+.compare-table th, .compare-table td { padding: 8px 8px; }
+.compare-table thead th { white-space: normal; line-height: 1.25; }
+.compare-table td.tool { min-width: 190px; max-width: 250px; }
+.compare-table td.tool span { font-size: 11px; line-height: 1.4; }
+.compare-table td.num { font-size: 11px; }
+@media (max-width: 1250px) { .compare-table { min-width: 1080px; } }
