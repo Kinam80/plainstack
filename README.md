@@ -204,4 +204,5 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
 - **No change to v19 behaviour:** `analytics.js` cookieless counting, `/llms.txt`, Glama backlink, `privacy.html`,
   `styles.css?v=19`, canonical clean URLs and the chip dedupe are untouched.
 - **Link check 2027-01-02:** all 74 listing links checked — 67 web pages answer HTTP 2xx/3xx, the 7 Plainstack
-  remote MCP endpoints are POST-only (GET → 405; they answer `initialize` + `tools/list` over POST).
+  remote MCP endpoints are POST-only (GET → 405; they answer `initialize` + `tools/list` over POST). The date shown on
+  the site (`app.js` `LAST_CHECKED`, per-listing `last_verified`) stays 2027-01-01, the date the curated facts were checked.
