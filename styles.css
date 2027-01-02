@@ -1023,3 +1023,5 @@ a.sponsor-banner:hover { border-color: var(--accent); transform: translateY(-1px
   .tool-verification .fact[style] { grid-column: auto !important; }
 }
 .tool-cta .btn { white-space: normal; }
+/* v24 — list view stays a compact row: the verification metric line is hidden there (chips remain) */
+#toolGrid.is-list .card-verify { display: none; }

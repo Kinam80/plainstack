@@ -1214,6 +1214,8 @@
   function openWaitlist() {
     var form = $("#waitlistForm"), success = $("#waitlistSuccess");
     if (!form || !waitlistReady()) { toast("The waitlist is not available right now"); return; }
+    /* v21 — opened from the detail modal: close that first so Escape/close always leaves a clean page */
+    if (activeModal && activeModal !== "waitlist") closeModal();
     form.hidden = false; success.hidden = true;
     wlShowError("");
     openModal("waitlist");
