@@ -26,12 +26,12 @@
   <meta name="twitter:description" content="A hand-verified directory of AI skills &amp; MCP servers, including Live Showcase Korean servers on Kakao PlayMCP. Filter by workflow, setup difficulty and verified free tier.">
   <meta name="twitter:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
 
-  <link rel="stylesheet" href="styles.css">
-  <!-- ANALYTICS (0-cost, cookieless) — intentionally DISABLED in this build: no tracker request is made.
-       After deploy, enable ONE of these only if you choose to:
-       Option A · Plausible: <script defer data-domain="plainstack.pages.dev" src="https://plausible.io/js/script.js"></script>
-       Option B · Cloudflare Web Analytics: paste the beacon snippet from the Cloudflare dashboard here.
-       If you enable either one, also allow its origin in site/_headers (Content-Security-Policy). -->
+  <link rel="stylesheet" href="styles.css?v=19">
+  <!-- ANALYTICS (v19, 0-cost, cookieless, first-party) — switched on in config.js (ANALYTICS), sent by analytics.js.
+       One tiny JSON beacon per counted event to https://api.hancum.com/api/analytics/event (already allowed in _headers):
+       page_view (path) · search (query up to 60 chars + result count) · detail_open · tool_click · config_copy ·
+       submit_open · submit_done. No cookies, no IP stored, no third-party script, no ad pixel.
+       Opt out / QA: open the site once with ?qa=1 (?qa=0 clears). Set ANALYTICS: null in config.js to switch off. -->
 
   <!-- JSON-LD: CollectionPage + ItemList (generated from data/tools.json by verify/build_site.py) -->
   <!-- JSONLD:START -->
@@ -62,7 +62,7 @@
         "workflow automation",
         "Korea-focused MCP servers"
       ],
-      "dateModified": "2027-01-01",
+      "dateModified": "2027-01-02",
       "mainEntity": {
         "@id": "https://plainstack.pages.dev/#itemlist"
       }
@@ -71,7 +71,7 @@
       "@type": "ItemList",
       "@id": "https://plainstack.pages.dev/#itemlist",
       "name": "Verified MCP servers and AI skills",
-      "numberOfItems": 64,
+      "numberOfItems": 69,
       "itemListElement": [
         {
           "@type": "ListItem",
@@ -821,6 +821,61 @@
             "description": "Read and write monday.com boards, items, and columns from AI tools",
             "url": "https://developer.monday.com/api-reference/docs/integrate-with-monday-mcp"
           }
+        },
+        {
+          "@type": "ListItem",
+          "position": 65,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Supplemental EU Food Law",
+            "applicationCategory": "Research & Web",
+            "description": "EU food law MCP server by Tomasz Ludwik Krawczyk (Supplemental) with 8 tools: search C.L.A.I.M.S. health claims, novel food, labelling rules, supplements and GIS notifications.",
+            "url": "https://mcp.supplemental.pl/mcp"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 66,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Supplemental Legal",
+            "applicationCategory": "Research & Web",
+            "description": "Polish and EU law MCP server by Tomasz Ludwik Krawczyk (Supplemental) with 13 tools: C.L.A.I.M.S., Sejm ELI, EUR-Lex/CELLAR, SAOS, CBOSA (2.36M administrative court judgments) and TSUE.",
+            "url": "https://mcp.supplemental.pl/mcp-legal"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 67,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Manteclaw MCP Lite",
+            "applicationCategory": "Finance & Payments",
+            "description": "Free MCP server with 100 tools for crypto and market data: token prices, DEX pairs, DeFi TVL and yields, wallet balances, gas, ENS, and chain data across Base, Solana, XRPL, Cardano, and Polygon. No signup or API key. Deeper paid data is available per call via x402.",
+            "url": "https://manteclaw-x402.fly.dev/catalog?src=plainstack"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 68,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Sipiteno Agent Pre-checks",
+            "applicationCategory": "Finance & Payments",
+            "description": "Check a company, VAT number or payment link before your AI agent pays anyone: sanctions screening, EU VAT verification and a payment preflight that reads the price and where the money goes, without paying it.",
+            "url": "https://sipiteno.com/mcp"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 69,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "PaidByBots x402 Catalog",
+            "applicationCategory": "Finance & Payments",
+            "description": "Search a catalog of pay-per-call tools your AI agent can buy with USDC, and see each tool's price and seller before it pays.",
+            "url": "https://paidbybots.com/mcp"
+          }
         }
       ]
     }
@@ -884,7 +939,7 @@
         </p>
         <form class="hero-search" id="heroSearchForm" role="search" action="#browse">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="heroQ" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 64 tools — e.g. Notion, email, invoice" aria-label="Search all tools" aria-keyshortcuts="Control+K Meta+K">
+          <input id="heroQ" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 69 tools — e.g. Notion, email, invoice" aria-label="Search all tools" aria-keyshortcuts="Control+K Meta+K">
           <kbd title="Press Ctrl+K (⌘K on Mac)">⌘K</kbd>
         </form>
         <div class="hero-cta">
@@ -893,11 +948,11 @@
           <span class="hero-cta-note">$0 · no account · listed in about 3 minutes · badge + Share on X</span>
         </div>
         <ul class="hero-stats" aria-label="Directory stats">
-          <li><strong id="statTools">64</strong><span>verified tools</span></li>
+          <li><strong id="statTools">69</strong><span>verified tools</span></li>
           <li><strong id="statCategories">12</strong><span>workflow categories</span></li>
           <li><strong id="statNoCode">27</strong><span>No-Code setups</span></li>
           <li><strong id="statShowcase">7</strong><span>Live Showcase servers</span></li>
-          <li><strong>0</strong><span id="statLinkChecks">broken links · 64 links checked 2027-01-01</span></li>
+          <li><strong>0</strong><span id="statLinkChecks">broken links · 69 links checked 2027-01-01</span></li>
         </ul>
       </div>
     </section>
@@ -912,27 +967,27 @@
         </div>
         <!-- COLLECTIONS:START -->
         <div class="collections-grid" id="collectionsGrid">
-          <a class="collection-card" href="categories/korea-local-life-mcp-servers.html" data-keep-utm>
+          <a class="collection-card" href="/categories/korea-local-life-mcp-servers" data-keep-utm>
             <span class="collection-count" id="colCountKorea">7 tools</span>
             <strong>Korea-focused MCP</strong>
             <span>Live Showcase servers: Korean calculators, dates, salary, fortune, Busan transit and cover letters.</span>
           </a>
-          <a class="collection-card" href="categories/no-code-mcp-servers.html" data-keep-utm>
+          <a class="collection-card" href="/categories/no-code-mcp-servers" data-keep-utm>
             <span class="collection-count" id="colCountNoCode">27 tools</span>
             <strong>No-Code MCP</strong>
             <span>Sign in and go — no config files, no environment variables.</span>
           </a>
-          <a class="collection-card" href="categories/free-mcp-servers.html" data-keep-utm>
+          <a class="collection-card" href="/categories/free-mcp-servers" data-keep-utm>
             <span class="collection-count" id="colCountFree">59 tools</span>
             <strong>Free tiers</strong>
             <span>Free, Open Source and Freemium tools with the $0 limit stated.</span>
           </a>
-          <a class="collection-card" href="categories/claude-desktop-mcp-servers.html" data-keep-utm>
+          <a class="collection-card" href="/categories/claude-desktop-mcp-servers" data-keep-utm>
             <span class="collection-count" id="colCountClaude">25 tools</span>
             <strong>Claude Desktop</strong>
             <span>Tools documented by their vendor for Claude Desktop.</span>
           </a>
-          <a class="collection-card" href="categories/finance-payments-mcp-servers.html" data-keep-utm>
+          <a class="collection-card" href="/categories/finance-payments-mcp-servers" data-keep-utm>
             <span class="collection-count" id="colCountFinance">2 tools</span>
             <strong>Finance &amp; Payments</strong>
             <span>Stripe, Xero and accounting tools for invoices, payments and books.</span>
@@ -1065,7 +1120,7 @@
             <span>Not a paid placement: <code>featured</code> is <code>false</code> for all 7 — these listings are here because the endpoints answered live.</span>
             <span class="showcase-foot-links">
               <button class="link-btn" type="button" id="showcaseToggle" aria-expanded="false" aria-controls="showcaseGrid">Show all 7 servers ↓</button>
-              <a class="link-btn" href="categories/korea-local-life-mcp-servers.html" data-keep-utm>Open the static Korea-focused collection page →</a>
+              <a class="link-btn" href="/categories/korea-local-life-mcp-servers" data-keep-utm>Open the static Korea-focused collection page →</a>
             </span>
           </div>
         </div>
@@ -1121,7 +1176,7 @@
           <div class="footer-meta">
             <span>Last checked: <time datetime="2027-01-01">2027-01-01</time></span>
             <span aria-hidden="true">·</span>
-            <span>Static site — no trackers, no build step</span>
+            <span>Static site — cookieless counting, no ad trackers, no build step</span>
             <span aria-hidden="true">·</span>
             <span><a href="https://plainstack.pages.dev/">plainstack.pages.dev</a></span>
           </div>
@@ -1129,19 +1184,19 @@
         <nav class="footer-links" aria-label="Footer">
           <a href="#browse">Browse tools</a>
           <a href="#showcase">Live Showcase</a>
-          <a href="categories/korea-local-life-mcp-servers.html" data-keep-utm>Korea-focused MCP</a>
-          <a href="categories/no-code-mcp-servers.html" data-keep-utm>No-Code</a>
-          <a href="categories/free-mcp-servers.html" data-keep-utm>Free tiers</a>
-          <a href="categories/claude-desktop-mcp-servers.html" data-keep-utm>Claude Desktop</a>
-          <a href="categories/finance-payments-mcp-servers.html" data-keep-utm>Finance &amp; Payments</a>
+          <a href="/categories/korea-local-life-mcp-servers" data-keep-utm>Korea-focused MCP</a>
+          <a href="/categories/no-code-mcp-servers" data-keep-utm>No-Code</a>
+          <a href="/categories/free-mcp-servers" data-keep-utm>Free tiers</a>
+          <a href="/categories/claude-desktop-mcp-servers" data-keep-utm>Claude Desktop</a>
+          <a href="/categories/finance-payments-mcp-servers" data-keep-utm>Finance &amp; Payments</a>
           <a href="#how-we-verify">How we verify</a>
           <button type="button" data-open-free-submit>Submit free</button>
           <button type="button" data-open-submit="featured">Get Featured</button>
           <button type="button" data-open-sponsor>Sponsor slot</button>
-          <a href="about.html">About</a>
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms</a>
-          <a href="contact.html">Contact</a>
+          <a href="/about">About</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
           <a href="https://glama.ai/mcp/connectors/io.github.Kinam80/plainstack" target="_blank" rel="noopener">Glama connector</a>
           <a href="#browse" data-scroll-top>Back to top ↑</a>
         </nav>
@@ -1618,6 +1673,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js" defer></script>
+  <script src="analytics.js" defer></script>
   <script src="utm.js" defer></script>
   <script src="app.js" defer></script>
 </body>

@@ -1,7 +1,8 @@
 # Plainstack — Cloudflare Pages response headers (static, no build step)
 # Docs: https://developers.cloudflare.com/pages/configuration/headers/
-# If you enable an analytics snippet (index.html ANALYTICS comment), allow its origin in
-# script-src and connect-src (e.g. https://plausible.io or https://static.cloudflareinsights.com).
+# v19 — usage counting is first-party and cookieless: analytics.js (same origin, allowed by script-src 'self')
+# posts tiny JSON beacons to https://api.hancum.com/api/analytics/event (already allowed by connect-src).
+# No third-party analytics origin is needed.
 
 /*
   X-Content-Type-Options: nosniff
@@ -9,8 +10,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
-  # connect-src adds the public placements API so PLACEMENTS_API can be switched on in config.js.
-  # Allowed but never requested while PLACEMENTS_API is empty (default).
+  # connect-src allows the public placements API + the cookieless analytics beacon (v19).
+  # Allowed but never requested while PLACEMENTS_API / ANALYTICS are emptied in config.js.
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.hancum.com; connect-src 'self' https://api.hancum.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
 # Data: short cache so price / verification updates go live quickly (5 min CDN, revalidate)
@@ -32,7 +33,9 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 # Long-lived static assets without content hashes: 1 day (safe for CSS/JS/images)
-/styles.css
+# v19 — pages request /styles.css?v=19 so a new release is never served stale CSS.
+# `/styles.css*` matches both /styles.css and /styles.css?v=19 (query strings are ignored when matching).
+/styles.css*
   Cache-Control: public, max-age=86400, must-revalidate
 
 /app.js
@@ -47,6 +50,10 @@
 /config.js
   Cache-Control: public, max-age=60, must-revalidate
 
+# v19 — cookieless first-party counting script (config.js ANALYTICS); short cache so updates land quickly
+/analytics.js
+  Cache-Control: public, max-age=300, must-revalidate
+
 # Static 36px logo marks (v16) — small immutable-ish SVGs, 1 day like other unhashed images
 /logos/*
   Cache-Control: public, max-age=86400, must-revalidate
@@ -59,3 +66,8 @@
 
 /robots.txt
   Cache-Control: public, max-age=3600
+
+# v19 — machine-readable guide for AI agents / crawlers
+/llms.txt
+  Cache-Control: public, max-age=3600
+  Content-Type: text/plain; charset=utf-8

@@ -40,8 +40,17 @@ window.PLAINSTACK_CONFIG = {
   /* Append utm_source=plainstack&utm_medium=referral&utm_campaign=… to outbound clicks (no cookies, no requests). */
   ATTACH_UTM_TO_OUTBOUND: true,
 
-  /* null (off) | "plausible" | "cloudflare" — the snippet itself stays commented out in index.html until you enable it. */
-  ANALYTICS: null,
+  /* First-party, cookieless usage counting (v19) — switches analytics.js on/off.
+     analytics.js sends one tiny JSON beacon per counted event to the self-hosted hancum
+     analytics endpoint: page_view (path only), search (query up to 60 chars + result count),
+     detail_open, tool_click, config_copy, submit_open, submit_done. No cookies, no IP, no
+     personal data, no third-party script. Emails / tokens / URLs typed into search are
+     dropped before sending. Set ANALYTICS: null to switch every request off. */
+  ANALYTICS: {
+    enabled: true,
+    endpoint: "https://api.hancum.com/api/analytics/event",
+    site: "plainstack.pages.dev"
+  },
 
   /* ---------------------------------------------------------------------------
      LIVE PLACEMENTS (opt-in)

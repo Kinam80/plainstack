@@ -1,14 +1,15 @@
 /* Plainstack — 0-cost, cookieless campaign attribution helper.
    Reads utm_* from the landing URL, keeps them for the browser tab in sessionStorage
-   (never cookies, never a network request) and exposes helpers used by app.js,
-   page.js and the submit / sponsor / checkout drafts.
+   (never cookies) and exposes helpers used by app.js, page.js and the submit / sponsor / checkout drafts.
+   track() keeps a local event list and, from v19, forwards counted events to analytics.js
+   (first-party cookieless counting, switched on in config.js ANALYTICS → api.hancum.com).
 
    Public API (window.PlainstackUTM):
      get()                       -> { utm_source, utm_medium, utm_campaign, ... } stored for this tab
      capture()                   -> re-read the URL + sessionStorage
      toSite(url)                 -> carry the visitor's campaign onto another Plainstack URL
      toOutbound(url, content?)   -> tag an external link (utm_source=plainstack&utm_medium=referral&…)
-     track(name, props?)         -> append to sessionStorage "plainstack-events" (calls window.plausible only if you add it)
+     track(name, props?)         -> append to sessionStorage "plainstack-events" + forward to PlainstackAnalytics
      events()                    -> read the stored event list
      clear()                     -> forget stored campaign + events
 */
@@ -84,7 +85,10 @@
     list.push(ev);
     if (list.length > MAX_EVENTS) list = list.slice(-MAX_EVENTS);
     safeSet(EVENTS, JSON.stringify(list));
-    /* Nothing leaves the browser unless YOU add an analytics snippet and switch it on. */
+    /* v19 — first-party cookieless counting (analytics.js, switched on in config.js ANALYTICS).
+       Silent no-op when analytics.js is absent or ANALYTICS is null; failures never reach the UI. */
+    try { if (window.PlainstackAnalytics && window.PlainstackAnalytics.track) window.PlainstackAnalytics.track(name, ev.props); } catch (e) {}
+    /* Optional third-party snippet (not used on this site) — kept for compatibility. */
     try { if (typeof window.plausible === "function") window.plausible(name, { props: ev.props }); } catch (e) {}
     return ev;
   }

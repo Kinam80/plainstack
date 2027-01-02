@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy — Plainstack</title>
-  <meta name="description" content="Plainstack's privacy note: no accounts, no tracking cookies, no email needed to submit a tool. What is stored when you use the site, and how to ask for removal.">
+  <meta name="description" content="Plainstack's privacy note: no accounts, no cookies, no email needed to submit a tool. What the cookieless first-party counter records, what is stored, and how to ask for removal.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#09090b">
-  <link rel="canonical" href="https://plainstack.pages.dev/privacy.html">
+  <link rel="canonical" href="https://plainstack.pages.dev/privacy">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Plainstack">
   <meta property="og:title" content="Privacy — Plainstack">
-  <meta property="og:description" content="No accounts, no tracking cookies, no email needed to submit a tool. What is stored when you use Plainstack, and how to ask for removal.">
-  <meta property="og:url" content="https://plainstack.pages.dev/privacy.html">
+  <meta property="og:description" content="No accounts, no cookies, no email needed to submit a tool. What the cookieless counter records and what is stored when you use Plainstack.">
+  <meta property="og:url" content="https://plainstack.pages.dev/privacy">
   <meta property="og:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Privacy — Plainstack">
-  <meta name="twitter:description" content="No accounts, no tracking cookies, no email needed to submit a tool. What is stored when you use Plainstack, and how to ask for removal.">
+  <meta name="twitter:description" content="No accounts, no cookies, no email needed to submit a tool. What the cookieless counter records and what is stored when you use Plainstack.">
   <meta name="twitter:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=19">
 </head>
 <body data-page="privacy">
   <a class="skip-link" href="#page">Skip to content</a>
@@ -68,8 +68,8 @@
       <div class="wrap">
         <span class="showcase-kicker">Plainstack · Privacy</span>
         <h1>Privacy</h1>
-        <p class="collection-lede">Plainstack keeps data collection to the minimum: no accounts, no login, no tracking cookies, and no email address needed to submit a tool.</p>
-        <div class="collection-meta"><span class="chip chip-time">Last updated: 2027-01-01</span></div>
+        <p class="collection-lede">Plainstack keeps data collection to the minimum: no accounts, no login, no cookies, and no email address needed to submit a tool. Usage is counted with a cookieless, first-party counter that stores totals only.</p>
+        <div class="collection-meta"><span class="chip chip-time">Last updated: 2027-01-02</span></div>
       </div>
     </section>
     <section class="browse" aria-label="Privacy note">
@@ -78,18 +78,30 @@
           <h2>What we do not collect</h2>
           <ul>
             <li>No user accounts, no sign-in, no newsletter list.</li>
-            <li>No tracking cookies and no advertising pixels. Analytics is switched off in this build.</li>
+            <li>No cookies and no advertising pixels. No third-party tracker script is loaded.</li>
+            <li>No IP address, no device fingerprint and no personal profile are stored by the counter.</li>
             <li>No email address is asked for when you submit a tool through <code>+ Submit free</code>.</li>
           </ul>
+
+          <h2>What we count — cookieless, first-party</h2>
+          <p>To see which listings people actually use, this site sends one small JSON beacon per counted event to <code>https://api.hancum.com/api/analytics/event</code> (our own server; no third-party service). The counter keeps totals, not people:</p>
+          <ul>
+            <li><strong>Page views</strong> — the path only (home, a collection, <code>/tools/&lt;id&gt;</code>, or a tool detail opened as <code>#tool/&lt;id&gt;</code>).</li>
+            <li><strong>Searches</strong> — the words you typed (up to 60 characters) and how many tools matched, so we can see which tools people look for but cannot find. Anything that looks like an email address, a URL, an API key or another secret is dropped before it is sent; only the fact that a search happened is counted.</li>
+            <li><strong>Tool interactions</strong> — a listing id when you open its details, click its external link, or copy its setup config, plus the submit form being opened and a listing being completed.</li>
+            <li><strong>Remote MCP calls</strong> — when an AI assistant searches the directory through our public MCP endpoint (<code>https://api.hancum.com/api/plainstack/mcp</code>), we count the tool name, the search terms (same filter as above), the listing ids looked up and the assistant's self-reported client name (for example <code>claude-ai</code>), per day. No IP, no cookie, no session id.</li>
+            <li><strong>Where you came from</strong> — the referring site's host name (for example <code>ref_google.com</code>) or campaign tag (<code>utm_source</code>), and the device type (desktop, mobile, tablet).</li>
+          </ul>
+          <p>How it stays anonymous: each beacon carries a random id kept only in <code>localStorage</code> (<code>plainstack_sid</code>) so repeat visits within one day count once; it is replaced every day (Korean time) and is never linked across sites. Server-side, the logs keep day-by-day totals (counts per event, per listing, per search term) and that daily anonymous id — with no IP address, no cookie and nothing that identifies a person. You can opt out in one step: open the site once with <code>?qa=1</code> and this browser is excluded from every count (<code>?qa=0</code> clears it). Setting <code>ANALYTICS: null</code> in <code>config.js</code> switches the counter off entirely.</p>
 
           <h2>What is stored when you submit a tool</h2>
           <p><code>+ Submit free</code> sends only the public listing details you type: tool name, website or repo URL, category, description and optional tags (plus a hidden honeypot field that must stay empty). Along with the listing we keep a short one-way hash of your IP address (not the address itself) to enforce rate limits and review submissions within 24 hours. Published listings are public and appear in the directory and in <code>extra-tools.json</code>.</p>
 
           <h2>What stays in your browser</h2>
-          <p>Two small browser-storage items are used and they never leave your device:</p>
+          <p>These browser-storage items are used for the site to work and to count usage anonymously; none is a cookie:</p>
           <ul>
             <li><code>sessionStorage</code> keeps campaign parameters (for example <code>utm_source</code>) and a short list of on-page events for the current tab.</li>
-            <li><code>localStorage</code> remembers your light/dark theme choice.</li>
+            <li><code>localStorage</code> remembers your light/dark theme choice, the grid/list view, the daily anonymous counting id (<code>plainstack_sid</code>) and, if you opted out with <code>?qa=1</code>, that setting (<code>hancum_qa</code>).</li>
           </ul>
 
           <h2>Third parties</h2>
@@ -103,7 +115,7 @@
           <p>If you email <a href="mailto:hancum2080@gmail.com">hancum2080@gmail.com</a>, we receive your address and message and use them only to answer you.</p>
 
           <h2>Removal and questions</h2>
-          <p>Want a listing or a placement removed, or have a question about this note? Email <a href="mailto:hancum2080@gmail.com">hancum2080@gmail.com</a> — see <a href="/contact.html">Contact</a> and <a href="/terms.html">Terms</a>.</p>
+          <p>Want a listing or a placement removed, or have a question about this note? Email <a href="mailto:hancum2080@gmail.com">hancum2080@gmail.com</a> — see <a href="/contact">Contact</a> and <a href="/terms">Terms</a>.</p>
         </article>
       </div>
     </section>
@@ -117,9 +129,9 @@
             <span>Plainstack</span>
           </div>
           <div class="footer-meta">
-            <span>Last updated: <time datetime="2027-01-01">2027-01-01</time></span>
+            <span>Last updated: <time datetime="2027-01-02">2027-01-02</time></span>
             <span aria-hidden="true">&#183;</span>
-            <span>Static site &mdash; no trackers, no build step</span>
+            <span>Static site &mdash; cookieless counting, no ad trackers, no build step</span>
             <span aria-hidden="true">&#183;</span>
             <span><a href="https://plainstack.pages.dev/">plainstack.pages.dev</a></span>
           </div>
@@ -127,10 +139,10 @@
         <nav class="footer-links" aria-label="Footer">
           <a href="/">Home</a>
           <a href="/#browse">Browse tools</a>
-          <a href="/about.html">About</a>
-          <a href="/privacy.html">Privacy</a>
-          <a href="/terms.html">Terms</a>
-          <a href="/contact.html">Contact</a>
+          <a href="/about">About</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
           <a href="https://glama.ai/mcp/connectors/io.github.Kinam80/plainstack" target="_blank" rel="noopener">Glama connector</a>
         </nav>
       </div>
@@ -141,6 +153,7 @@
     </div>
   </footer>
   <script src="/config.js" defer></script>
+  <script src="/analytics.js" defer></script>
   <script src="/utm.js" defer></script>
   <script src="/page.js" defer></script>
 </body>

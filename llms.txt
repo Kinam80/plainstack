@@ -1,0 +1,69 @@
+# Plainstack
+
+> Plainstack is a free, no-jargon directory of AI skills and MCP servers for solo operators and non-developers. Every listing is link-checked (web links return HTTP 200; remote MCP endpoints answer `initialize` + `tools/list`). 69 listings as of 2027-01-02 — browse free, no account, no login. A read-only remote MCP server lets an AI assistant search the directory directly.
+
+Site: https://plainstack.pages.dev/
+Remote MCP server: https://api.hancum.com/api/plainstack/mcp
+Sitemap: https://plainstack.pages.dev/sitemap.xml
+Source repository: https://github.com/Kinam80/plainstack
+
+## Remote MCP server — search Plainstack from an AI assistant
+
+- Endpoint: https://api.hancum.com/api/plainstack/mcp
+- Transport: Streamable HTTP, stateless, JSON-RPC 2.0, MCP protocol 2025-06-18, no authentication, no API key, $0.
+- Server card: https://api.hancum.com/.well-known/mcp/server-card.json
+- Registry name: `io.github.Kinam80/plainstack` (official MCP Registry, version 1.0.0)
+- Tools (all read-only):
+  - `search_tools(query?, category?, limit?, offset?)` — keyword search across name, tagline, tags, category and description. An empty `query` lists every listing page by page (`limit` 1–50, default 10; `offset` 0-based; the response returns `total`, `has_more`, `next_offset`).
+  - `list_categories()` — categories with how many listings each holds.
+  - `get_tool(id)` — one listing by id (for example `notion-mcp`): description, pricing, setup effort, compatible clients, official/repository links, its Plainstack page URL and the "Listed on Plainstack" badge Markdown.
+  - `get_submit_info()` — how a maker lists a tool for free: form fields, limits, categories, badge URL and the public submit endpoint.
+- Example call:
+  `curl -s -X POST https://api.hancum.com/api/plainstack/mcp -H 'Content-Type: application/json' -H 'Accept: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_tools","arguments":{"query":"korea"}}}'`
+- Client config (generic MCP JSON): `{"mcpServers":{"plainstack":{"type":"http","url":"https://api.hancum.com/api/plainstack/mcp"}}}`
+
+## Directory data (public JSON, CORS *)
+
+- Built-in listings (52): https://plainstack.pages.dev/data/tools.json
+- Live extra + community listings: https://api.hancum.com/api/plainstack/extra-tools.json
+- Paid placements (Featured / Sponsor, usually empty): https://api.hancum.com/api/plainstack/placements.json
+- Badge image for a listing: https://api.hancum.com/api/plainstack/badge/<id>.svg (220×56 SVG; add `?theme=light` for light theme)
+- Usage counters (aggregate, no personal data): https://api.hancum.com/api/plainstack/stats
+
+Each listing carries: `id`, `name`, `tagline`, `description`, `category`, `workflow_tags`, `difficulty` (No-Code / Low-Code / Developer), `pricing` (Free / Open Source / Freemium / Paid), `setup_minutes`, `compatible_clients`, `official_url`, `repo_url`, `author`, `license`, `last_verified`. Verified remote MCP listings also carry `mcp_endpoint`, `server_info_name`, `tool_count` and `tools_listed`.
+
+## Collections
+
+- [Korea-focused MCP servers (Korean life calculators, fortune, Busan transit, cover letters)](https://plainstack.pages.dev/categories/korea-local-life-mcp-servers)
+- [No-Code MCP servers and AI skills — sign in and go](https://plainstack.pages.dev/categories/no-code-mcp-servers)
+- [Free MCP servers and AI skills with a $0 tier](https://plainstack.pages.dev/categories/free-mcp-servers)
+- [MCP servers and skills for Claude Desktop](https://plainstack.pages.dev/categories/claude-desktop-mcp-servers)
+- [Finance & Payments MCP servers (Stripe, Xero, accounting)](https://plainstack.pages.dev/categories/finance-payments-mcp-servers)
+
+Every listing has a static page with facts, setup and badge at `https://plainstack.pages.dev/tools/<id>` (for example https://plainstack.pages.dev/tools/notion-mcp). The interactive directory (search, filters by category / difficulty / pricing / client, sort, grid or list view) is at https://plainstack.pages.dev/#browse.
+
+## How listings are checked
+
+- Curated listings: four checks — the official link returns HTTP 200; the pricing or free-tier claim is read from the vendor's page or README; the listed clients are the ones the vendor documents; remote MCP endpoints are probed live with `initialize` + `tools/list` over POST.
+- Community listings (submitted through `+ Submit free`): automatic filters (https-only URL, blocked keywords/secrets, duplicates, rate limits) and published immediately; a human review follows within 24 hours.
+- No guessed facts: missing pricing, difficulty, setup time, author, license or clients are left blank and shown as "Not specified".
+
+## List your tool — free ($0)
+
+- Form: https://plainstack.pages.dev/#submit-free (no account, no email, no payment; about 3 minutes)
+- Public API: `POST https://api.hancum.com/api/plainstack/submit` with JSON `{name, url, category, description, tags?}` (max 8 KB, https URLs only).
+- Fields: name 2–80 characters; https website or repo URL; one category (call `list_categories`); description 20–300 characters in plain words; optional tags.
+- After listing: badge Markdown + HTML and a one-click "Share on X" link are returned by the submit API.
+- Optional paid placements (not needed for a free listing): Featured Spot ($49/month launch, regular $99/month) and Site Sponsor ($299/month launch, regular $499/month) via Gumroad — https://plainstack.pages.dev/#featured and https://plainstack.pages.dev/#sponsor
+
+## Privacy
+
+No accounts, no cookies, no third-party tracker script. A cookieless first-party counter records aggregate page views, search terms (emails, tokens and URLs are dropped) with result counts, tool clicks, config copies and submit events; remote MCP calls are counted per tool, search term, listing id and client name. No IP address or personal profile is stored. Details: https://plainstack.pages.dev/privacy
+
+## Plainstack pages
+
+- [About — who runs it and how listings are checked](https://plainstack.pages.dev/about)
+- [Privacy](https://plainstack.pages.dev/privacy)
+- [Terms](https://plainstack.pages.dev/terms)
+- [Contact](https://plainstack.pages.dev/contact) — hancum2080@gmail.com
+- [Glama connector listing](https://glama.ai/mcp/connectors/io.github.Kinam80/plainstack)

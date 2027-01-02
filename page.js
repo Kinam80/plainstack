@@ -1,7 +1,8 @@
 /* Plainstack — tiny script for the static collection pages (site/categories/*.html).
-   Same theme toggle + outbound UTM tagging + local (no-network) event log as app.js,
+   Same theme toggle + outbound UTM tagging + local event log as app.js,
    plus live Sponsor banner + Featured pin (placements.json) and logo fallback.
-   No directory UI — the cards themselves are static HTML. */
+   No directory UI — the cards themselves are static HTML.
+   v19: counts page_view (path) and tool_click for every static page through analytics.js. */
 (function () {
   "use strict";
   var CFG = window.PLAINSTACK_CONFIG || {};
@@ -213,7 +214,7 @@
       var href = out.getAttribute("href");
       if (!href || href === "#") return;
       var toolId = out.getAttribute("data-tool") || "";
-      track("outbound_click", { tool: toolId, kind: out.getAttribute("data-outbound"), page: document.body.getAttribute("data-page") || "" });
+      track("tool_click", { tool: toolId, kind: out.getAttribute("data-outbound"), page: document.body.getAttribute("data-page") || "" });
       if (CFG.ATTACH_UTM_TO_OUTBOUND === false || !UTM) return;
       var tagged = UTM.toOutbound(href, toolId);
       if (tagged !== href) {

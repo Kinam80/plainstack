@@ -1,7 +1,13 @@
 /* Plainstack — tiny script for the static tool pages (/tools/<id>).
-   Setup & config tabs + "Copy config" / "Copy badge" buttons. No network, no cookies. */
+   Setup & config tabs + "Copy config" / "Copy badge" buttons. No cookies.
+   v19: a config copy is counted through utm.js → analytics.js as config_copy {tool: <id>}. */
 (function () {
   "use strict";
+
+  function track(name, props) {
+    var U = window.PlainstackUTM;
+    if (U && U.track) U.track(name, props);
+  }
 
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -46,9 +52,14 @@
       if (!target) return;
       if (!btn.getAttribute("data-label")) btn.setAttribute("data-label", btn.textContent);
       var original = btn.getAttribute("data-label");
+      /* "Copy config" (verified remote MCP snippet) is the button without a [data-copy] target;
+         badge buttons carry data-copy="badge-md" / "badge-html" and are not counted as config copies. */
+      var isConfigCopy = btn.hasAttribute("data-copy-visible");
+      var toolId = (document.body && document.body.getAttribute("data-tool-id")) || "";
       copyText(target.textContent).then(function () {
         btn.textContent = "Copied ✓";
         setTimeout(function () { btn.textContent = original; }, 1600);
+        if (isConfigCopy) track("config_copy", { tool: toolId, tab: "config" });
       }).catch(function () {
         btn.textContent = "Select the text and copy";
         setTimeout(function () { btn.textContent = original; }, 2200);

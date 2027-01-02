@@ -20,7 +20,8 @@
     clients: new Set(),
     showcase: new Set(),
     sort: "recommended",
-    view: "grid"
+    view: "grid",
+    lastCount: 0   /* results shown by the last render() — sent with the search event */
   };
 
   var tools = [];
@@ -80,6 +81,22 @@
   function track(name, props) {
     if (UTM && UTM.track) UTM.track(name, props);
   }
+  /* Search counting (v19): waits until typing settles (600 ms) after the 90 ms result debounce,
+     then sends the query + how many tools matched. Identical repeats are sent once. */
+  var searchLog = { timer: 0, last: "" };
+  function queueSearchEvent(q, count) {
+    clearTimeout(searchLog.timer);
+    var query = String(q == null ? "" : q).replace(/\s+/g, " ").trim();
+    if (query.length < 2) { searchLog.last = ""; return; }
+    var n = typeof count === "number" ? count : 0;
+    searchLog.timer = setTimeout(function () {
+      var key = query.toLowerCase() + "|" + n;
+      if (searchLog.last === key) return;
+      searchLog.last = key;
+      track("search", { q: query, n: n });
+    }, 600);
+  }
+  window.__plainstackSearchLog = searchLog;
   function isConfigured(url) {
     return typeof url === "string" && /^https?:\/\/\S+/.test(url) && url.indexOf("REPLACE") === -1 && url.indexOf("YOUR-") === -1;
   }
@@ -327,6 +344,7 @@
 
   function render() {
     var list = sortList(tools.filter(matches));
+    state.lastCount = list.length;
     var grid = $("#toolGrid");
     var pins = featuredPinsForView();
     var pinsHTML = pins.map(function (p) { return placementCardHTML(p); }).join("");
@@ -934,7 +952,7 @@
     if (activeModal && activeModal !== "free") closeModal();
     resetFreeSubmitForm(true);
     openModal("free");
-    track("free_submit_open", {});
+    track("submit_open", {});
     var name = $("#fsName");
     if (name) setTimeout(function () { try { name.focus(); } catch (e) {} }, 30);
   }
@@ -1049,7 +1067,7 @@
     var viewBtn = $("#fsViewListing");
     viewBtn.hidden = !hasTool;
     viewBtn.onclick = function () { closeModal(); openMyListing(data.tool_id); };
-    track("free_submit_listed", { tool: data.tool_id || "" });
+    track("submit_done", { tool: data.tool_id || "" });
     if (hasTool) {
       try { loadExtraTools(); } catch (e) {}
     }
@@ -1092,7 +1110,7 @@
       if (heroQ) heroQ.value = search.value;
       if (heroForm) heroForm.classList.toggle("has-value", !!search.value);
       $("#searchField").classList.toggle("has-value", !!search.value);
-      debounce = setTimeout(function () { state.q = search.value.trim(); render(); }, 90);
+      debounce = setTimeout(function () { state.q = search.value.trim(); render(); queueSearchEvent(state.q, state.lastCount); }, 90);
     });
     $("#searchClear").addEventListener("click", function () {
       clearTimeout(debounce); syncSearchInputs(""); render(); search.focus();
@@ -1107,6 +1125,7 @@
           var was = state.q;
           syncSearchInputs(q);
           render();
+          queueSearchEvent(state.q, state.lastCount);
           /* First keystroke in the hero box: glide down to the directory and hand typing over to the sticky toolbar search. */
           if (q && !was && !state._heroJumped) {
             state._heroJumped = true;
@@ -1120,6 +1139,7 @@
         clearTimeout(heroDebounce);
         syncSearchInputs(heroQ.value.trim());
         render();
+        queueSearchEvent(state.q, state.lastCount);
         scrollBrowseIntoView();
         focusToolbarSearch();
       });
@@ -1172,7 +1192,7 @@
         if (href && href !== "#") {
           var toolId = out.getAttribute("data-tool") || "";
           var kind = out.getAttribute("data-outbound");
-          track("outbound_click", { tool: toolId, kind: kind });
+          track("tool_click", { tool: toolId, kind: kind });
           var tagged = outboundTag(href, toolId);
           if (tagged !== href) {
             e.preventDefault();
@@ -1309,10 +1329,11 @@
     $("#detailInstallCopy").addEventListener("click", function () {
       if (!installState.toolId) return;
       if (installState.tab === "official") { copyToClipboard(installState.docsUrl || "", function () { toast("Setup link copied"); }); return; }
-      copyToClipboard(installState.snippets[installState.tab] || "", function () { toast("Config copied"); });
+      var copiedTool = installState.toolId, copiedTab = installState.tab;
+      copyToClipboard(installState.snippets[copiedTab] || "", function () { toast("Config copied"); track("config_copy", { tool: copiedTool, tab: copiedTab }); });
     });
     $("#detailPlainCopy").addEventListener("click", function () {
-      copyToClipboard(plainstackMcpConfig(), function () { toast("Plainstack config copied"); });
+      copyToClipboard(plainstackMcpConfig(), function () { toast("Plainstack config copied"); track("config_copy", { tool: "plainstack", tab: "plainstack" }); });
     });
 
     // Modal close buttons & backdrops

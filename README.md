@@ -161,3 +161,34 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
   in full), a billing/receipts paragraph (Gumroad is the merchant of record and collects tax/VAT, receipts come from
   Gumroad, Korean tax invoices are not available) and a refund/dispute removal line in §4. Single contact email
   `hancum2080@gmail.com`.
+
+## v19 — usage counting + close-out patch 2027-01-02 (cookieless first-party analytics, `/llms.txt`)
+- **Cookieless first-party counting (`analytics.js`, new):** switched on by `ANALYTICS: {enabled, endpoint, site}` in
+  `config.js` (set it to `null` to turn every request off). One tiny JSON beacon per counted event goes to
+  `https://api.hancum.com/api/analytics/event` — the same self-hosted endpoint the hancum family sites use. Counted:
+  `page_view` (path only, including `#tool/<id>` deep links), `search` (query up to 60 chars + `result_count`, sent after
+  typing settles), `detail_open`, `tool_click`, `config_copy` (verified setup config on the home modal and `/tools/<id>`),
+  `submit_open`, `submit_done`. Never used or stored: cookies, IP addresses, third-party scripts, ad pixels. Searches that
+  look like an email address, URL, API key or other secret are sent with an empty label (only the fact of the search is
+  counted). Every send is wrapped, so a blocked or failing endpoint changes nothing on screen. QA/opt-out: `?qa=1`
+  excludes this browser from all counts (`?qa=0` clears); automation browsers are excluded by default.
+- **`utm.js`** forwards the events it already tracked (`outbound_click`→`tool_click`, `free_submit_open`→`submit_open`,
+  `free_submit_listed`→`submit_done`) to `PlainstackAnalytics`; its local event log and UTM handling are unchanged.
+- **privacy.html tells the truth again:** the "no tracking cookies / analytics switched off" wording is replaced by a
+  section that lists exactly what is counted, what stays in the browser (`plainstack_sid` daily id, `hancum_qa`),
+  that no IP is stored, and how to opt out.
+- **Close-out patch (v17+v18 QA residuals):** canonical/`og:url` on all 9 static pages are clean URLs (no `.html` 308 hop);
+  every internal link is clean (`/about`, `/privacy`, `/terms`, `/contact`, `/categories/<slug>`, `/#tool/<id>`);
+  `styles.css?v=19` everywhere (`_headers` rule `/styles.css*`); tool page `<title>`/`meta description` no longer end in a
+  mid-sentence `…` (whole tagline when it fits, otherwise a clean clause cut); workflow tags that only repeat the
+  difficulty/pricing chip (`no-code`, `low-code`) are no longer printed twice; footer claim is now "cookieless counting,
+  no ad trackers".
+- **`/llms.txt` (new):** machine-readable guide for AI agents and crawlers — what Plainstack is, the remote MCP endpoint
+  (`https://api.hancum.com/api/plainstack/mcp`, four read-only tools, protocol, server card, registry name, example call),
+  the public JSON data files, collections, how listings are checked, the free submit route, privacy, and the info pages.
+- **Directory regenerated from live data:** 52 built-in + 17 live extras (7 community listings among them) = **69 tools** →
+  69 tool pages, 69 logos, 5 collection pages (7 / 27 / 59 / 25 / 5) and a 79-URL `sitemap.xml` (`lastmod` 2027-01-02).
+  Home JSON-LD `numberOfItems` 69, static fallback counts 69.
+- **Backend (office-server-v2 `d6797c2`):** `GET /api/plainstack/stats` returns the aggregate usage summary — remote MCP
+  calls per tool / search term (+ zero-result searches) / listing id / client name, and the web events above — as public
+  totals (no PIN, no IP, no cookie, no session id). Cost stays $0.
