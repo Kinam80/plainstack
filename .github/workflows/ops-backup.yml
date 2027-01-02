@@ -1,0 +1,61 @@
+name: ops-backup
+
+# 매일 09:10 KST(00:10 UTC) 공개 API JSON 5종을 ops-snapshots/ 에 백업한다 (피클 없이 0원).
+# 바뀐 것이 있을 때만 [skip ci] 로 커밋(Pages 재빌드 방지) · 31일 지난 날짜 폴더 자동 삭제
+# 성공 + HEALTHCHECKS_PING_BACKUP secret 이 있으면 ping
+on:
+  schedule:
+    - cron: '10 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ops-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 스냅숏 수집
+        id: snap
+        run: |
+          set -uo pipefail
+          rc=0
+          python3 .github/scripts/ops_backup.py || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: 바뀐 것만 커밋·푸시
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ops-snapshots
+          if git diff --cached --quiet; then echo "바뀐 것 없음 — 커밋 생략"; exit 0; fi
+          git commit -m "chore(ops): 일일 스냅숏 $(TZ=Asia/Seoul date +%F) [skip ci]"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then echo "푸시 완료"; exit 0; fi
+            git pull --rebase origin main || true
+            sleep 5
+          done
+          echo "::error::푸시 3회 실패"
+          exit 1
+      - name: 일부 소스 실패 표시
+        if: steps.snap.outputs.rc != '0'
+        run: |
+          echo "::error::일부 소스 수집 실패 — FAIL 줄 확인 (성공분은 커밋됨)"
+          exit 1
+      - name: Healthchecks ping
+        if: success()
+        env:
+          HEALTHCHECKS_PING_BACKUP: ${{ secrets.HEALTHCHECKS_PING_BACKUP }}
+        run: |
+          if [ -z "$HEALTHCHECKS_PING_BACKUP" ]; then echo "secret 없음 — ping 생략"; exit 0; fi
+          case "$HEALTHCHECKS_PING_BACKUP" in https://*) ;; *) echo "::warning::https 주소가 아님 — 건너뜀"; exit 0 ;; esac
+          curl -fsS -m 10 --retry 2 -o /dev/null "$HEALTHCHECKS_PING_BACKUP" && echo "ping 전송 완료" || echo "::warning::ping 실패 (백업은 완료)"
