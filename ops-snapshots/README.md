@@ -22,7 +22,7 @@
 
 - 공개 집계 JSON 원문만 저장합니다. 토큰·비밀키·개인정보는 내려받지도 저장하지도 않습니다.
 - 수집 URL 은 `.github/scripts/ops_backup.py` 의 `SOURCES` 목록으로 고정되어 있습니다. 새 URL 을 추가할 때는 공개 응답인지 반드시 확인하세요.
-- 커밋 메시지에 `[skip ci]` 를 붙여 Cloudflare Pages·GitHub Pages 가 불필요하게 재빌드하지 않습니다.
+- 커밋 메시지에 `[skip ci]` 를 붙입니다. (Cloudflare Pages 는 직접 업로드 방식이라 이 커밋으로 빌드되지 않음. GitHub Pages 레거시 자동 빌드는 `[skip ci]` 와 무관하게 push 때마다 하루 1회 돕니다 — 2027-01-02 확인, 무해)
 
 ## 복구할 때
 
