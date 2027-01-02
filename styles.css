@@ -1013,3 +1013,13 @@ a.sponsor-banner:hover { border-color: var(--accent); transform: translateY(-1px
 .compare-table td.tool span { font-size: 11px; line-height: 1.4; }
 .compare-table td.num { font-size: 11px; }
 @media (max-width: 1250px) { .compare-table { min-width: 1080px; } }
+
+/* v23 — mobile (390px): the verification card never pushes the tool page sideways */
+.tool-verification .fact, .verify-box .fact { min-width: 0; }
+.tool-verification .fact dd, .tool-verification .fact dt, .verify-box .fact dd { overflow-wrap: anywhere; word-break: break-word; }
+.tool-verification .fact code { word-break: break-all; }
+@media (max-width: 600px) {
+  .tool-verification .fact-grid { grid-template-columns: 1fr; }
+  .tool-verification .fact[style] { grid-column: auto !important; }
+}
+.tool-cta .btn { white-space: normal; }
