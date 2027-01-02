@@ -1,0 +1,38 @@
+name: ops-healthcheck
+
+# 15분마다(매시 7·22·37·52분) 공개 URL 8곳을 점검한다 (피클 없이 0원).
+# 실패: 라벨 ops-alert 이슈 생성(열린 이슈 있으면 코멘트) + job 빨강
+# 성공: HEALTHCHECKS_PING_HEALTH secret 이 있으면 Healthchecks.io ping (없으면 건너뜀)
+on:
+  schedule:
+    - cron: '7-59/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ops-healthcheck
+  cancel-in-progress: false
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 8곳 점검
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 .github/scripts/ops_healthcheck.py
+      - name: Healthchecks ping
+        if: success()
+        env:
+          HEALTHCHECKS_PING_HEALTH: ${{ secrets.HEALTHCHECKS_PING_HEALTH }}
+        run: |
+          if [ -z "$HEALTHCHECKS_PING_HEALTH" ]; then echo "secret 없음 — ping 생략"; exit 0; fi
+          case "$HEALTHCHECKS_PING_HEALTH" in https://*) ;; *) echo "::warning::https 주소가 아님 — 건너뜀"; exit 0 ;; esac
+          curl -fsS -m 10 --retry 2 -o /dev/null "$HEALTHCHECKS_PING_HEALTH" && echo "ping 전송 완료" || echo "::warning::ping 실패 (점검은 정상)"
