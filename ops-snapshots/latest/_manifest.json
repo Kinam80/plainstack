@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T09:20:06+09:00",
+  "generated_at": "2027-01-02T10:03:57+09:00",
   "date_kst": "2027-01-02",
   "note": "공개 API 응답 원문 스냅숏 (토큰·비밀키·개인정보 없음)",
   "keep_days": 31,
@@ -9,22 +9,22 @@
       "name": "stats",
       "url": "https://api.hancum.com/api/plainstack/stats",
       "ok": true,
-      "bytes": 4218,
-      "sha256": "63b96533646111599494b4eee0f4923b20b9cd7d206aecf8bbb026a674c32771"
+      "bytes": 4441,
+      "sha256": "213e0f917efbd99ef78d1da8d5eb331371f190f9b9327c7828f65cb6b0d03194"
     },
     {
       "name": "placements",
       "url": "https://api.hancum.com/api/plainstack/placements.json",
       "ok": true,
       "bytes": 66,
-      "sha256": "107695ba1a8b64fccce88351da58f459370879499d63ab37af8c9dea7a1eeb07"
+      "sha256": "b0d14d8110e8277c348d434ec40944fa985b9fe92541f931b389b922382c4992"
     },
     {
       "name": "extra-tools",
       "url": "https://api.hancum.com/api/plainstack/extra-tools.json",
       "ok": true,
-      "bytes": 10482,
-      "sha256": "e75dbc3c47fd142b89f6fecae3967a66e7e7f0ed68e5305cb198da3712723d84"
+      "bytes": 14065,
+      "sha256": "ec542988e3ec26c0e8c99739e5ddd6816936f845449d42525db77bc18c2b7a20"
     },
     {
       "name": "posts-feed-latest",
@@ -38,7 +38,7 @@
       "url": "https://api.hancum.com/api/alley/ads.json",
       "ok": true,
       "bytes": 10114,
-      "sha256": "1a87d74535e7c4108336e438f3eea36da1c773a31d5b2aad0eedd49008ff77f4"
+      "sha256": "9be260142b3df4201c0cbaaad6f9d3739dfcb72b24b8296222b615a752e09f3f"
     }
   ]
 }
