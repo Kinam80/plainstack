@@ -1,0 +1,44 @@
+{
+  "generated_at": "2027-01-02T09:20:06+09:00",
+  "date_kst": "2027-01-02",
+  "note": "공개 API 응답 원문 스냅숏 (토큰·비밀키·개인정보 없음)",
+  "keep_days": 31,
+  "removed_old_folders": [],
+  "sources": [
+    {
+      "name": "stats",
+      "url": "https://api.hancum.com/api/plainstack/stats",
+      "ok": true,
+      "bytes": 4218,
+      "sha256": "63b96533646111599494b4eee0f4923b20b9cd7d206aecf8bbb026a674c32771"
+    },
+    {
+      "name": "placements",
+      "url": "https://api.hancum.com/api/plainstack/placements.json",
+      "ok": true,
+      "bytes": 66,
+      "sha256": "107695ba1a8b64fccce88351da58f459370879499d63ab37af8c9dea7a1eeb07"
+    },
+    {
+      "name": "extra-tools",
+      "url": "https://api.hancum.com/api/plainstack/extra-tools.json",
+      "ok": true,
+      "bytes": 10482,
+      "sha256": "e75dbc3c47fd142b89f6fecae3967a66e7e7f0ed68e5305cb198da3712723d84"
+    },
+    {
+      "name": "posts-feed-latest",
+      "url": "https://api.hancum.com/api/posts/feed/latest",
+      "ok": true,
+      "bytes": 40066,
+      "sha256": "ac67bc1626574171eecc3807a228db12b625dd9b6cf042fb903a743db9ac842d"
+    },
+    {
+      "name": "alley-ads",
+      "url": "https://api.hancum.com/api/alley/ads.json",
+      "ok": true,
+      "bytes": 10114,
+      "sha256": "1a87d74535e7c4108336e438f3eea36da1c773a31d5b2aad0eedd49008ff77f4"
+    }
+  ]
+}
