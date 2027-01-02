@@ -1,6 +1,6 @@
 # Plainstack
 
-> Plainstack is a free, no-jargon directory of AI skills and MCP servers for solo operators and non-developers. Every listing is link-checked (web links return HTTP 200; remote MCP endpoints answer `initialize` + `tools/list`). 69 listings as of 2027-01-02 — browse free, no account, no login. A read-only remote MCP server lets an AI assistant search the directory directly.
+> Plainstack is a free, no-jargon directory of AI skills and MCP servers for solo operators and non-developers. Every listing is link-checked (web links return HTTP 200; remote MCP endpoints answer `initialize` + `tools/list`). 74 listings as of 2027-01-02 — browse free, no account, no login. A read-only remote MCP server lets an AI assistant search the directory directly.
 
 Site: https://plainstack.pages.dev/
 Remote MCP server: https://api.hancum.com/api/plainstack/mcp

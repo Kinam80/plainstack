@@ -192,3 +192,16 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
 - **Backend (office-server-v2 `d6797c2`):** `GET /api/plainstack/stats` returns the aggregate usage summary — remote MCP
   calls per tool / search term (+ zero-result searches) / listing id / client name, and the web events above — as public
   totals (no PIN, no IP, no cookie, no session id). Cost stays $0.
+
+## v20 — directory rebuild 2027-01-02 (69 → 74 tools, 5 official MCP servers)
+- **Five official MCP servers arrived through the automated intake** at 09:42 KST: `paypal-mcp` (PayPal MCP),
+  `klaviyo-mcp` (Klaviyo MCP), `amplitude-mcp` (Amplitude MCP), `make-mcp` (Make MCP), `box-mcp` (Box MCP).
+  `extra-tools.json` grew 17 → 22, so the directory is **52 built-in + 22 live extras = 74 tools**.
+- **Directory regenerated from live data:** 74 tool pages (`/tools/<id>`, 5 new: `paypal-mcp`, `klaviyo-mcp`,
+  `amplitude-mcp`, `make-mcp`, `box-mcp`), 74 logos, 5 collection pages (7 / 27 / 64 / 25 / 6) and an
+  84-URL `sitemap.xml` (10 pages + 74 tools, `lastmod` 2027-01-02). Home JSON-LD `numberOfItems` 74 (5 items
+  appended, positions renumbered), static fallback counts 74, `/llms.txt` "74 listings as of 2027-01-02".
+- **No change to v19 behaviour:** `analytics.js` cookieless counting, `/llms.txt`, Glama backlink, `privacy.html`,
+  `styles.css?v=19`, canonical clean URLs and the chip dedupe are untouched.
+- **Link check 2027-01-02:** all 74 listing links checked — 67 web pages answer HTTP 2xx/3xx, the 7 Plainstack
+  remote MCP endpoints are POST-only (GET → 405; they answer `initialize` + `tools/list` over POST).

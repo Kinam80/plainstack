@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Box MCP — Search, read, and analyze Box files with permission-aware AI agents | Plainstack</title>
+  <meta name="description" content="Box&#x27;s official hosted MCP server at mcp.box.com lets AI agents search and use Box content over OAuth while following existing Box permissions.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#09090b">
+  <link rel="canonical" href="https://plainstack.pages.dev/tools/box-mcp">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Plainstack">
+  <meta property="og:title" content="Box MCP — Search, read, and analyze Box files with permission-aware AI agents | Plainstack">
+  <meta property="og:description" content="Box&#x27;s official hosted MCP server at mcp.box.com lets AI agents search and use Box content over OAuth while following existing Box permissions.">
+  <meta property="og:url" content="https://plainstack.pages.dev/tools/box-mcp">
+  <meta property="og:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Box MCP — Search, read, and analyze Box files with permission-aware AI agents | Plainstack">
+  <meta name="twitter:description" content="Box&#x27;s official hosted MCP server at mcp.box.com lets AI agents search and use Box content over OAuth while following existing Box permissions.">
+  <meta name="twitter:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
+  <link rel="stylesheet" href="../styles.css?v=19">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://plainstack.pages.dev/tools/box-mcp#app",
+      "name": "Box MCP",
+      "url": "https://plainstack.pages.dev/tools/box-mcp",
+      "description": "Box's official hosted MCP server at mcp.box.com lets AI agents search and use Box content over OAuth while following existing Box permissions. Tools cover file search, Box AI questions and data extraction, folders, comments, tasks, Hubs, and Doc Gen; an admin enables MCP in the Admin Console.",
+      "applicationCategory": "Documents & Files",
+      "operatingSystem": "Any MCP-compatible AI client",
+      "dateModified": "2027-01-02",
+      "isPartOf": {
+        "@id": "https://plainstack.pages.dev/#website"
+      },
+      "mainEntityOfPage": "https://plainstack.pages.dev/tools/box-mcp"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Plainstack",
+          "item": "https://plainstack.pages.dev/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Browse tools",
+          "item": "https://plainstack.pages.dev/#browse"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Box MCP",
+          "item": "https://plainstack.pages.dev/tools/box-mcp"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-page="tool" data-tool-id="box-mcp">
+  <a class="skip-link" href="#tool">Skip to tool details</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../" aria-label="Plainstack home">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#047857"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#lg)"/>
+          <path d="M17 24.5 32 17l15 7.5L32 32 17 24.5Z" fill="#fff" opacity=".95"/>
+          <path d="M17 32.5 32 40l15-7.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+          <path d="M17 40.5 32 48l15-7.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
+        </svg>
+        <span>Plainstack</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../#browse">Browse tools</a>
+        <a href="../#showcase">Live Showcase</a>
+        <a href="../#how-we-verify">How we verify</a>
+        <a href="../#sponsor">Sponsor</a>
+      </nav>
+      <div class="header-right">
+        <span class="badge-version" title="Static site release">v1.2</span>
+        <button class="icon-btn" type="button" id="themeToggle" aria-label="Toggle light / dark theme" title="Toggle light / dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="../#submit-free">+ Submit free</a>
+      </div>
+    </div>
+  </header>
+  <main id="tool">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href="../">Home</a><span aria-hidden="true">&rsaquo;</span><a href="../#browse">Browse tools</a><span aria-hidden="true">&rsaquo;</span><span aria-current="page">Box MCP</span>
+      </nav>
+    </div>
+    <section class="collection-hero">
+      <div class="wrap">
+        <div class="tool-hero-head">
+          <span class="card-logo tool-logo"><img src="../logos/box-mcp.svg" alt="Box MCP logo" width="64" height="64" decoding="async" data-logo="box-mcp"><span class="logo-letter" aria-hidden="true">B</span></span>
+          <div>
+            <span class="showcase-kicker">Tool page · Documents &amp; Files</span>
+            <h1>Box MCP</h1>
+            <p class="collection-lede">Search, read, and analyze Box files with permission-aware AI agents</p>
+            <div class="collection-meta"><span class="chip chip-new" title="New listing added from the Plainstack intake on 2027-01-02">✦ New</span><span class="chip chip-freemium">Freemium</span><span class="chip chip-time">Last checked: 2027-01-02</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="browse tool-body" aria-label="Box MCP details">
+      <div class="wrap tool-layout">
+        <div class="tool-main">
+          <div class="page-card">
+            <h2>What it is</h2>
+            <p>Box&#x27;s official hosted MCP server at mcp.box.com lets AI agents search and use Box content over OAuth while following existing Box permissions. Tools cover file search, Box AI questions and data extraction, folders, comments, tasks, Hubs, and Doc Gen; an admin enables MCP in the Admin Console.</p>
+            <h2>At a glance</h2>
+            <dl class="fact-grid"><div class="fact"><dt>Category</dt><dd>Documents &amp; Files</dd></div><div class="fact" style="grid-column:1/-1"><dt>Pricing &amp; free tier</dt><dd>Freemium</dd></div><div class="fact"><dt>Author</dt><dd>Box</dd></div><div class="fact"><dt>License</dt><dd>Proprietary (hosted MCP server)</dd></div><div class="fact"><dt>Added</dt><dd>2027-01-02</dd></div><div class="fact" style="grid-column:1/-1"><dt>Listing ID</dt><dd><code>box-mcp</code></dd></div></dl>
+            <h2>Official links</h2>
+            <div class="tool-actions"><a class="btn btn-accent" href="https://developer.box.com/guides/box-mcp" target="_blank" rel="noopener noreferrer" data-outbound="official" data-tool="box-mcp">Official page ↗</a><a class="btn btn-outline" href="../#tool/box-mcp">Quick view in directory</a></div>
+            <p class="modal-section-label" style="margin-top:16px">Workflow tags</p><div class="card-tags"><span class="tag">Files</span><span class="tag">Cloud Storage</span><span class="tag">Box AI</span><span class="tag">Search</span><span class="tag">Content Management</span></div>
+            
+          </div>
+
+        <div class="page-card">
+          <h2>“Listed on Plainstack” badge</h2>
+          <p>Makers can show this live badge on a README or website. It links back to this page.</p>
+          <div class="tool-badge-preview"><img src="https://api.hancum.com/api/plainstack/badge/box-mcp.svg" alt="Listed on Plainstack — Box MCP" width="220" height="56" loading="lazy"></div>
+          <h3 class="tool-h3">Markdown</h3>
+          <pre class="snippet tool-snippet-wrap" tabindex="0"><code id="badge-md">[![Listed on Plainstack](https://api.hancum.com/api/plainstack/badge/box-mcp.svg)](https://plainstack.pages.dev/tools/box-mcp?utm_source=badge&amp;utm_medium=referral&amp;utm_campaign=tool_badge)</code></pre>
+          <div class="tool-copy-row"><button class="btn btn-outline btn-sm" type="button" data-copy="badge-md">Copy Markdown</button></div>
+          <h3 class="tool-h3">HTML</h3>
+          <pre class="snippet tool-snippet-wrap" tabindex="0"><code id="badge-html">&lt;a href=&quot;https://plainstack.pages.dev/tools/box-mcp?utm_source=badge&amp;utm_medium=referral&amp;utm_campaign=tool_badge&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;
+  &lt;img src=&quot;https://api.hancum.com/api/plainstack/badge/box-mcp.svg&quot; alt=&quot;Listed on Plainstack — verified MCP servers &amp;amp; AI skills directory&quot; width=&quot;220&quot; height=&quot;56&quot; loading=&quot;lazy&quot;&gt;
+&lt;/a&gt;</code></pre>
+          <div class="tool-copy-row"><button class="btn btn-outline btn-sm" type="button" data-copy="badge-html">Copy HTML</button></div>
+        </div>
+        </div>
+        <aside class="tool-aside" aria-label="More from Plainstack">
+          <div class="page-card tool-cta">
+            <h2>List your own tool</h2>
+            <p>Plainstack lists 74 hand-checked AI skills and MCP servers. A free listing takes about 3 minutes — no account, no card.</p>
+            <a class="btn btn-primary" href="../#submit-free">+ Submit free</a>
+            <a class="btn btn-outline" href="../#featured">Get Featured — $49/mo</a>
+            <a class="btn btn-outline" href="../#browse">Browse all 74 tools</a>
+          </div>
+          <div class="page-card tool-related"><h2>More in Documents &amp; Files</h2><ul class="tool-related-list"><li><a href="../tools/google-workspace-mcp">Google Workspace MCP<span>120+ tools across Gmail, Calendar, Docs, and Drive</span></a></li><li><a href="../tools/excel-mcp">Excel MCP<span>Create and edit Excel workbooks without Excel installed</span></a></li><li><a href="../tools/mcp-pandoc">Pandoc MCP<span>Convert documents between Markdown, Word, HTML, and PDF</span></a></li><li><a href="../tools/anymd">anymd (PDF Reader MCP)<span>Turn PDFs, Office files, and images into clean Markdown</span></a></li></ul></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-brand">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#10b981"/><path d="M17 24.5 32 17l15 7.5L32 32 17 24.5Z" fill="#04150f" opacity=".95"/><path d="M17 32.5 32 40l15-7.5" fill="none" stroke="#04150f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><path d="M17 40.5 32 48l15-7.5" fill="none" stroke="#04150f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>
+            <span>Plainstack</span>
+            <span class="badge-version" style="margin-left:4px">v1.2</span>
+          </div>
+          <div class="footer-meta">
+            <span>Last checked: <time datetime="2027-01-01">2027-01-01</time></span>
+            <span aria-hidden="true">&#183;</span>
+            <span>Static tool page &mdash; cookieless counting, no ad trackers, no build step</span>
+            <span aria-hidden="true">&#183;</span>
+            <span><a href="https://plainstack.pages.dev/">plainstack.pages.dev</a></span>
+          </div>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="../">Home</a>
+          <a href="../#browse">Browse tools</a>
+          <a href="../#showcase">Live Showcase</a>
+          <a href="../#how-we-verify">How we verify</a>
+          <a href="/about">About</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/contact">Contact</a>
+          <a href="https://glama.ai/mcp/connectors/io.github.Kinam80/plainstack" target="_blank" rel="noopener">Glama connector</a>
+        </nav>
+      </div>
+      <div class="footer-fine">
+        <span>Independent directory &middot; Not affiliated with Anthropic, Notion, Kakao, or any listed vendor. All product names and trademarks belong to their owners.</span>
+        <span>Listing facts reflect vendor documentation and pricing pages checked on 2027-01-01. Affiliate links, when present, are disclosed with rel="sponsored".</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../config.js" defer></script>
+  <script src="../analytics.js" defer></script>
+  <script src="../utm.js" defer></script>
+  <script src="../page.js" defer></script>
+  <script src="../tools.js" defer></script>
+</body>
+</html>
