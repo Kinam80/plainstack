@@ -52,7 +52,7 @@
     ai: "AI", aeo: "AEO", api: "API", cd: "CD", ci: "CI", cms: "CMS", crm: "CRM", css: "CSS", dns: "DNS",
     ga4: "GA4", html: "HTML", json: "JSON", kpi: "KPI", llm: "LLM", mbti: "MBTI", mcp: "MCP", ocr: "OCR",
     oauth: "OAuth", pdf: "PDF", saas: "SaaS", sdk: "SDK", seo: "SEO", sms: "SMS", sql: "SQL", ui: "UI",
-    utm: "UTM", vpn: "VPN", cdn: "CDN", ssl: "SSL", gpu: "GPU"
+    utm: "UTM", vpn: "VPN", cdn: "CDN", ssl: "SSL", gpu: "GPU", eu: "EU", uk: "UK", us: "US"
   };
   var TAG_BRANDS = {
     tiktok: "TikTok", youtube: "YouTube", github: "GitHub", shopify: "Shopify", excel: "Excel", wordpress: "WordPress",
@@ -271,7 +271,18 @@
 
   function cardHTML(t, opts) {
     opts = opts || {};
-    var tags = (t.workflow_tags || []).slice(0, 3).map(function (tag) {
+    /* v19 — a workflow tag that only repeats the difficulty/pricing chip (no-code, low-code) is not shown twice */
+    var chipDupes = {};
+    if (t.difficulty) chipDupes[String(t.difficulty).trim().toLowerCase()] = 1;
+    if (t.pricing) chipDupes[String(t.pricing).trim().toLowerCase()] = 1;
+    var shownTags = [], seenTags = {};
+    (t.workflow_tags || []).forEach(function (tag) {
+      var key = String(tag == null ? "" : tag).replace(/\s+/g, " ").trim().toLowerCase();
+      if (!key || chipDupes[key] || seenTags[key]) return;
+      seenTags[key] = 1;
+      shownTags.push(tag);
+    });
+    var tags = shownTags.slice(0, 3).map(function (tag) {
       return '<span class="tag">' + esc(titleCase(tag)) + '</span>';
     }).join("");
     var badges = t._extra
