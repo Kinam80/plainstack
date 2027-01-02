@@ -97,5 +97,20 @@ window.PLAINSTACK_CONFIG = {
     url: "https://api.hancum.com/api/plainstack/mcp",
     tools: ["search_tools", "list_categories", "get_tool", "get_submit_info"],
     verified_at: "2027-01-01"
-  }
+  },
+
+  /* ---------------------------------------------------------------------------
+     v21 — AI-first pivot: verification cards + waitlist (0 cost, no payment)
+     VERIFICATION_API: live probe card for every listing (verification_status,
+       last_probe_at, probe http_status / latency_ms / protocol_version,
+       tool_count, tools_schema_sha256, auth, namespace_verified, desc_score,
+       source). Public, CORS *, no personal data.
+     WAITLIST_API: free waitlist for "24/7 health check & verified badge".
+       POST {email, tool_url?, reason?} — no payment, no account. Leave empty
+       to hide the waitlist buttons.
+     --------------------------------------------------------------------------- */
+  VERIFICATION_API: "https://api.hancum.com/api/plainstack/verification.json",
+  VERIFICATION_TIMEOUT_MS: 8000,
+  WAITLIST_API: "https://api.hancum.com/api/plainstack/waitlist",
+  WAITLIST_TIMEOUT_MS: 12000
 };

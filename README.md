@@ -206,3 +206,34 @@ The previous GitHub Pages URL (https://kinam80.github.io/plainstack/) is kept on
 - **Link check 2027-01-02:** all 74 listing links checked — 67 web pages answer HTTP 2xx/3xx, the 7 Plainstack
   remote MCP endpoints are POST-only (GET → 405; they answer `initialize` + `tools/list` over POST). The date shown on
   the site (`app.js` `LAST_CHECKED`, per-listing `last_verified`) stays 2027-01-01, the date the curated facts were checked.
+
+## v21 — AI-first pivot 2027-01-02 (verification cards + measured comparisons + waitlist)
+- **Verification card on every listing (home cards + detail modal + `/tools/<id>`):** backend
+  `office-server-v2` `6597e8c`→`650cc1c` adds `GET /api/plainstack/verification.json` (public, CORS `*`) and the
+  remote MCP `search_tools` / `get_tool` responses now carry the card: `verification_status`
+  (`verified` curated · `auto_probed` intake/community · `pending`), `last_probe_at` (KST), `probe`
+  (`kind`, `http_status`, `latency_ms`, `protocol_version`), `tool_count` (MCP `tools/list`), `tools_schema_sha256`,
+  `auth` (`none`/`oauth`/`header`/`unknown`), `namespace_verified` (official MCP Registry match),
+  `desc_score` (0–100, **Plainstack's own** 6-axis score — not a third-party rating) and `source`.
+  `search_tools` orders verification-passed and most recently probed first within the same relevance.
+- **Measured 2027-01-02 (KST):** 74 cards — web 60 HTTP 200 · MCP handshake 13 (`initialize` + `tools/list`,
+  protocol 2025-06-18) · 1 MCP reachable with OAuth required (`cliptalk-mcp`) · `verified` 52 · `auto_probed` 22 ·
+  `pending` 0 · `namespace_verified` 7. Values that could not be measured stay `null` (N/A / Not measured).
+- **New `/compare/<slug>` pages (clean URLs, in `sitemap.xml` → 87 URLs, each with JSON-LD + JSON summary):**
+  `/compare/best-free-mcp-servers-claude-desktop` (23) · `/compare/korean-playmcp-servers` (7) ·
+  `/compare/no-code-mcp-servers` (27), plus `/compare/<slug>.json`. Every page links `/llms.txt` and
+  `verification.json` inside the body and says `tested 2027-01-02`.
+- **`/llms.txt` fixes (report 7.1):** lists all three protocol versions the server card advertises
+  (`2025-06-18`, `2025-03-26`, `2024-11-05`), 74 listings, the verification-card fields, and the three comparison pages.
+- **Waitlist (free · no payment):** hero, detail modal, footer and tool-page aside carry
+  “Want 24/7 health check & verified badge? Join the waitlist” → `POST /api/plainstack/waitlist`
+  (`{email, tool_url?, reason?}`, honeypot, IP-hash rate limit; no card, no account). Public stats expose only
+  `waitlist_count` (one number). Withdraw deletes the record (`/api/plainstack/waitlist/withdraw`).
+- **Paid placements demoted:** the header `Sponsor` link is gone; `$49 Featured` / `$299 Sponsor` buttons and
+  Gumroad checkout links are kept only in the footer and the free-submit success note. Nothing was deleted.
+- **Submit funnel (backend):** new `+ Submit free` submissions are saved as `pending` (hidden from public listing)
+  and listed as Verified (auto-probed) only when the live probe passes; failures stay private and are re-probed
+  later. Tracking query parameters (`?src=`, `utm_*`) are stripped from public URLs.
+- **CSS/JS:** `styles.css?v=21` across every page; `app.js` loads `VERIFICATION_API` and wires the waitlist modal
+  (`__plainstackVerification`, `__plainstackWaitlist` test hooks); `_headers` revalidates `/compare/*`.
+- **No change to v19 behaviour:** cookieless `analytics.js` counting, clean URLs, chip dedupe and the Glama backlink.

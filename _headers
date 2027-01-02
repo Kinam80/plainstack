@@ -32,6 +32,10 @@
 /tools/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# v21 — measured comparison pages + their JSON summaries (always revalidate)
+/compare/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Long-lived static assets without content hashes: 1 day (safe for CSS/JS/images)
 # v19 — pages request /styles.css?v=19 so a new release is never served stale CSS.
 # `/styles.css*` matches both /styles.css and /styles.css?v=19 (query strings are ignored when matching).

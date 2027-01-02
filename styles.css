@@ -961,3 +961,46 @@ a.sponsor-banner:hover { border-color: var(--accent); transform: translateY(-1px
   .tool-hero-head { flex-direction: column; gap: 10px; }
   .tool-logo { width: 52px; height: 52px; border-radius: 13px; }
 }
+
+/* ==========================================================================
+   v21 (2027-01-02) — AI-first pivot: verification cards, measured comparison
+   pages and the free waitlist. Same variables / dark+light themes as v1.2.
+   ========================================================================== */
+.card-verify { margin: 5px 0 0; font-size: 11.5px; line-height: 1.4; color: var(--ink-3); font-family: var(--mono); letter-spacing: -0.01em; }
+.verify-box { margin: 0 0 16px; }
+.verify-box .note { margin: 8px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; }
+.verify-box .fact dd { word-break: break-word; }
+
+/* Home: measured comparison cards */
+.compare-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.compare-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 15px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: var(--ink); transition: border-color .15s ease, transform .15s ease, background .15s ease; }
+.compare-card:hover { border-color: var(--accent-line); background: var(--surface-2); transform: translateY(-1px); text-decoration: none; }
+.compare-card strong { font-size: 15px; line-height: 1.35; letter-spacing: -0.015em; }
+.compare-card span { font-size: 12.5px; line-height: 1.55; color: var(--ink-2); }
+.compare-count { font-size: 11px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent) !important; }
+.compare-foot { margin: 12px 0 0; font-size: 12px; color: var(--ink-3); line-height: 1.7; }
+
+/* /compare/<slug> pages */
+.compare-page .compare-lede { max-width: 820px; }
+.compare-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.compare-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 860px; }
+.compare-table th, .compare-table td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.compare-table thead th { position: sticky; top: 0; background: var(--surface-2); font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); white-space: nowrap; }
+.compare-table tbody tr:last-child td { border-bottom: 0; }
+.compare-table td.num, .compare-table th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.compare-table td.tool a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.compare-table td.tool a:hover { color: var(--accent); text-decoration: underline; }
+.compare-table td.tool span { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+.compare-table .muted { color: var(--ink-3); }
+.compare-table .st-ok { color: var(--accent); font-weight: 600; }
+.compare-table tr.is-verified td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.compare-method { margin-top: 18px; }
+.compare-method li { font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+.compare-json { font-size: 12px; color: var(--ink-3); word-break: break-word; }
+@media (max-width: 920px) { .compare-grid { grid-template-columns: 1fr; } }
+
+/* Waitlist modal: reuse .field / .fs-error / .success-* from the submit modal */
+#waitlistModal .modal-desc { margin-bottom: 12px; }
+#waitlistModal .form-grid { margin-bottom: 6px; }
+#waitlistSuccess .btn { margin-top: 14px; }

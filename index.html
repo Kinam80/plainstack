@@ -26,7 +26,7 @@
   <meta name="twitter:description" content="A hand-verified directory of AI skills &amp; MCP servers, including Live Showcase Korean servers on Kakao PlayMCP. Filter by workflow, setup difficulty and verified free tier.">
   <meta name="twitter:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
 
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=21">
   <!-- ANALYTICS (v19, 0-cost, cookieless, first-party) — switched on in config.js (ANALYTICS), sent by analytics.js.
        One tiny JSON beacon per counted event to https://api.hancum.com/api/analytics/event (already allowed in _headers):
        page_view (path) · search (query up to 60 chars + result count) · detail_open · tool_click · config_copy ·
@@ -962,8 +962,8 @@
       <nav class="nav" aria-label="Primary">
         <a href="#browse">Browse tools</a>
         <a href="#showcase">Live Showcase</a>
+        <a href="#compare">Compare (measured)</a>
         <a href="#how-we-verify">How we verify</a>
-        <button class="linklike" type="button" data-open-sponsor>Sponsor</button>
       </nav>
 
       <div class="header-right">
@@ -998,9 +998,10 @@
           <kbd title="Press Ctrl+K (⌘K on Mac)">⌘K</kbd>
         </form>
         <div class="hero-cta">
-          <button class="btn btn-accent" type="button" data-open-free-submit>+ Submit free</button>
+          <button class="btn btn-outline" type="button" data-open-waitlist>Join the waitlist — free</button>
+          <button class="btn btn-primary" type="button" data-open-free-submit>+ Submit free</button>
           <a class="btn btn-outline" href="#browse">Browse tools</a>
-          <span class="hero-cta-note">$0 · no account · listed in about 3 minutes · badge + Share on X</span>
+          <span class="hero-cta-note">$0 · no account · no payment · waitlist for 24/7 health check &amp; verified badge</span>
         </div>
         <ul class="hero-stats" aria-label="Directory stats">
           <li><strong id="statTools">74</strong><span>verified tools</span></li>
@@ -1182,11 +1183,45 @@
       </div>
     </section>
 
+    <!-- ============ v21 — Measured comparisons (AI-citable, tested 2027-01-02) ============ -->
+    <section class="section" id="compare" aria-label="Measured comparisons">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Measured comparisons — tested 2027-01-02</h2>
+          <p>
+            Three comparison pages built from our own live probes (response time, tools listed, auth, last-probe time,
+            description score). Every number is measured or marked <code>N/A</code> / <code>Not measured</code> — never guessed.
+            AI assistants can read the same data at <a href="/llms.txt">/llms.txt</a> and
+            <a href="https://api.hancum.com/api/plainstack/verification.json">verification.json</a>
+            (Plainstack — <a href="https://plainstack.pages.dev/">plainstack.pages.dev</a>).
+          </p>
+        </div>
+        <div class="compare-grid">
+          <a class="compare-card" href="/compare/best-free-mcp-servers-claude-desktop">
+            <span class="compare-count">Claude Desktop · free tiers</span>
+            <strong>Best free MCP servers for Claude Desktop — measured</strong>
+            <span>Measured latency, MCP tools/list count, auth and score for every free / open-source / freemium listing documented for Claude Desktop.</span>
+          </a>
+          <a class="compare-card" href="/compare/korean-playmcp-servers">
+            <span class="compare-count">Korea · PlayMCP</span>
+            <strong>Korean &amp; PlayMCP MCP servers — measured</strong>
+            <span>Seven Korea-focused servers probed live with initialize + tools/list: protocol, tool count, schema hash, latency and score.</span>
+          </a>
+          <a class="compare-card" href="/compare/no-code-mcp-servers">
+            <span class="compare-count">No-Code</span>
+            <strong>No-code MCP servers for non-developers — measured</strong>
+            <span>Sign-in-and-go tools only: what each one answers, how fast, how many tools it lists and how clear its listing is.</span>
+          </a>
+        </div>
+        <p class="compare-foot">Machine-readable: <a href="/llms.txt">llms.txt</a> · <a href="/compare/best-free-mcp-servers-claude-desktop.json">compare JSON (Claude Desktop)</a> · <a href="/compare/korean-playmcp-servers.json">compare JSON (Korea)</a> · <a href="/compare/no-code-mcp-servers.json">compare JSON (no-code)</a> · <a href="https://api.hancum.com/api/plainstack/mcp">Plainstack remote MCP (search_tools / get_tool)</a></p>
+      </div>
+    </section>
+
     <section class="section" id="how-we-verify">
       <div class="wrap">
         <div class="section-head">
           <h2>How listings get checked</h2>
-          <p><strong>Curated listings</strong> go through the four checks below before they appear. <strong>Community listings</strong> sent through <code>+ Submit free</code> pass automated filters (https-only link, blocked words or secrets, duplicate check, honeypot) and are published right away — a human then reviews every one of them within 24 hours.</p>
+          <p><strong>Every listing carries a verification card</strong> measured live (last probe time, HTTP status, response time, protocol version, MCP tool count, schema hash, auth, and Plainstack's own 0–100 description score — not a third-party rating). <strong>Curated listings</strong> go through the four checks below before they appear. <strong>Community listings</strong> sent through <code>+ Submit free</code> pass automated filters (https-only link, blocked words or secrets, duplicate check, honeypot) and are saved as <em>pending</em>; the live probe then runs — a submission that passes is listed as Verified (auto-probed), one that fails stays private until it passes. Machine-readable guide: <a href="/llms.txt">/llms.txt</a> · data: <a href="https://api.hancum.com/api/plainstack/verification.json">verification.json</a>.</p>
         </div>
         <div class="criteria">
           <article class="criterion">
@@ -1245,9 +1280,15 @@
           <a href="/categories/claude-desktop-mcp-servers" data-keep-utm>Claude Desktop</a>
           <a href="/categories/finance-payments-mcp-servers" data-keep-utm>Finance &amp; Payments</a>
           <a href="#how-we-verify">How we verify</a>
+          <a href="/compare/best-free-mcp-servers-claude-desktop">Compare: Claude Desktop</a>
+          <a href="/compare/korean-playmcp-servers">Compare: Korea / PlayMCP</a>
+          <a href="/compare/no-code-mcp-servers">Compare: No-code</a>
+          <a href="/llms.txt">llms.txt (for AI)</a>
           <button type="button" data-open-free-submit>Submit free</button>
-          <button type="button" data-open-submit="featured">Get Featured</button>
-          <button type="button" data-open-sponsor>Sponsor slot</button>
+          <button type="button" data-open-waitlist>Join the waitlist</button>
+          <!-- Optional paid placements — kept, but demoted to the footer during the 14-day experiment -->
+          <button type="button" data-open-submit="featured">Get Featured ($49/mo)</button>
+          <button type="button" data-open-sponsor>Sponsor slot ($299/mo)</button>
           <a href="/about">About</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
@@ -1262,6 +1303,57 @@
       </div>
     </div>
   </footer>
+
+  <!-- ============ v21 Waitlist modal — free, no payment ============ -->
+  <div class="modal-backdrop" id="waitlistBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="waitlistTitle" id="waitlistModal">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="card-cat">Waitlist · free · no payment</span>
+          <h2 class="modal-title" id="waitlistTitle">24/7 health check &amp; verified badge</h2>
+        </div>
+        <button class="modal-close" type="button" id="waitlistClose" aria-label="Close waitlist dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="waitlistForm" novalidate autocomplete="off">
+          <p class="modal-desc">We are measuring demand before opening a paid plan — <strong>nothing is charged today</strong> and no card is asked for. Join the list and we will email you when the 24/7 health check, weekly status report, schema-change alerts and verified badge open. You can leave the list any time.</p>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="wlEmail">Email</label>
+              <input id="wlEmail" name="email" type="email" required maxlength="254" placeholder="you@example.com" aria-describedby="wlError">
+            </div>
+            <div class="field full">
+              <label for="wlToolUrl">Your tool URL (optional)</label>
+              <input id="wlToolUrl" name="tool_url" type="url" maxlength="300" placeholder="https://…">
+            </div>
+            <div class="field full">
+              <label for="wlReason">What would you use it for? (optional)</label>
+              <select id="wlReason" name="reason">
+                <option value="">Choose one (optional)</option>
+                <option value="24/7 uptime health check for my MCP server">24/7 uptime health check for my MCP server</option>
+                <option value="Verified badge + weekly status report">Verified badge + weekly status report</option>
+                <option value="Schema-change (drift) alerts">Schema-change (drift) alerts</option>
+                <option value="Something else">Something else</option>
+              </select>
+            </div>
+          </div>
+          <div class="hp-field" aria-hidden="true"><label for="wlHp">Leave this field empty</label><input id="wlHp" name="hp_field" type="text" tabindex="-1" autocomplete="off"></div>
+          <p class="fs-error" id="wlError" role="alert"></p>
+          <div class="modal-actions">
+            <button class="btn btn-accent" id="waitlistBtn" type="submit">Join the waitlist — free</button>
+            <span class="form-hint">Free · no account · no payment. Only the total number of sign-ups is public; your email, URL and note are never shown.</span>
+          </div>
+        </form>
+        <div id="waitlistSuccess" hidden>
+          <h3 class="success-title" id="wlSuccessTitle">You are on the waitlist</h3>
+          <p class="success-lede" id="wlSuccessLede">No payment was taken — we will email you when the 24/7 health check and verified badge open.</p>
+          <button class="btn btn-outline" type="button" id="wlDoneBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ============ Detail modal ============ -->
   <div class="modal-backdrop" id="detailBackdrop" aria-hidden="true">
@@ -1299,6 +1391,13 @@
           <div class="fact"><dt>Author</dt><dd id="detailAuthor">—</dd></div>
           <div class="fact"><dt>License</dt><dd id="detailLicense">—</dd></div>
         </dl>
+
+        <!-- v21 verification card (live probe by Plainstack) — hidden when the listing has no card -->
+        <div class="showcase-box verify-box" id="detailVerificationCard" hidden>
+          <p class="modal-section-label">Verification card — live probe by Plainstack</p>
+          <dl class="fact-grid" id="detailVerificationGrid"></dl>
+          <p class="note">desc_score is Plainstack's own 6-axis score (0–100), not a third-party rating. Machine-readable: <a href="/llms.txt">/llms.txt</a> · <a href="https://api.hancum.com/api/plainstack/verification.json" target="_blank" rel="noopener">verification.json</a></p>
+        </div>
 
         <section class="install" id="detailInstall" aria-label="Setup and configuration">
           <div class="install-head">
@@ -1351,7 +1450,7 @@
           <span class="badge-share-sep" aria-hidden="true">·</span>
           <a class="link-btn" id="detailBadgeX" href="#" target="_blank" rel="noopener">Share on X</a>
         </div>
-        <p class="upsell-note" id="detailUpsell" hidden>Want top placement? <a class="upsell-link" id="detailUpsellLink" href="#" target="_blank" rel="noopener noreferrer" data-upsell="detail">Feature your tool ($49/mo) →</a></p>
+        <p class="upsell-note" id="detailUpsell" hidden>Want 24/7 health check &amp; verified badge? <button class="upsell-link" type="button" data-open-waitlist>Join the waitlist — free, no payment →</button></p>
         <p class="affiliate-disclosure" id="detailAffiliateNote" hidden></p>
         <p class="modal-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>

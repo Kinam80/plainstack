@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Terms — Plainstack">
   <meta name="twitter:description" content="What a listing means, rules for community submissions, what Featured and Sponsor placements include, billing, cancellation and refunds.">
   <meta name="twitter:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=21">
 </head>
 <body data-page="terms">
   <a class="skip-link" href="#page">Skip to content</a>
@@ -45,8 +45,8 @@
       <nav class="nav" aria-label="Primary">
         <a href="/#browse">Browse tools</a>
         <a href="/#showcase">Live Showcase</a>
+        <a href="/#compare">Compare (measured)</a>
         <a href="/#how-we-verify">How we verify</a>
-        <a href="/#sponsor">Sponsor</a>
       </nav>
       <div class="header-right">
         <span class="badge-version" title="Static site release">v1.2</span>
@@ -80,8 +80,11 @@
           <p>Links to other sites are followed at your own risk. Any affiliate or paid placement is always labelled (for example “Featured” or “Sponsored”) and never changes the verification note on a listing.</p>
 
           <h2>2. Community submissions (+ Submit free)</h2>
-          <p>By submitting a tool you confirm that you made it or are authorized to list it, and that the link, name and description you send are accurate and lawful. Submissions pass automated filters (https-only link, blocked words or secrets, duplicate check, honeypot) and appear right away; we review every community listing within 24 hours and may edit, hide or remove any listing that breaks these rules or that we consider misleading, spam, or infringing.</p>
+          <p>By submitting a tool you confirm that you made it or are authorized to list it, and that the link, name and description you send are accurate and lawful. Submissions pass automated filters (https-only link, blocked words or secrets, duplicate check, honeypot) and are saved as <em>pending</em>; our automatic live probe then runs (a web page must answer HTTP 200, a remote MCP endpoint must answer <code>initialize</code> + <code>tools/list</code>). A submission that passes is listed automatically as Verified (auto-probed) with a verification card; one that fails stays private until it passes a later probe. We review listings and may edit, hide or remove any listing that breaks these rules or that we consider misleading, spam, or infringing. Tracking query parameters (<code>?src=</code>, <code>utm_*</code>) are stripped from public URLs.</p>
           <p>Do not submit links to malware, pirated or adult content, or anything unlawful, and do not include personal data or secrets in a description.</p>
+
+          <h2>2a. Waitlist (free — no payment)</h2>
+          <p>The waitlist for a 24/7 health check and verified badge is free and takes no payment: no card is asked for and no subscription is created. Joining only records the email address, optional tool URL and optional reason you send so we can measure demand and email you if the feature opens. You can withdraw at any time with the <code>id</code> and <code>withdraw_token</code> returned once at sign-up (<code>POST https://api.hancum.com/api/plainstack/waitlist/withdraw</code>).</p>
 
           <h2>3. Paid placements</h2>
           <p>Two placements are sold as monthly subscriptions through Gumroad. Prices are charged by Gumroad and renew automatically every month until cancelled.</p>
@@ -133,6 +136,11 @@
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/contact">Contact</a>
+          <a href="/compare/best-free-mcp-servers-claude-desktop">Compare: Claude Desktop</a>
+          <a href="/compare/korean-playmcp-servers">Compare: Korea / PlayMCP</a>
+          <a href="/compare/no-code-mcp-servers">Compare: No-code</a>
+          <a href="/llms.txt">llms.txt (for AI)</a>
+          <a href="/#waitlist">Join the waitlist</a>
           <a href="https://glama.ai/mcp/connectors/io.github.Kinam80/plainstack" target="_blank" rel="noopener">Glama connector</a>
         </nav>
       </div>

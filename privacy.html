@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Privacy — Plainstack">
   <meta name="twitter:description" content="No accounts, no cookies, no email needed to submit a tool. What the cookieless counter records and what is stored when you use Plainstack.">
   <meta name="twitter:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
-  <link rel="stylesheet" href="/styles.css?v=19">
+  <link rel="stylesheet" href="/styles.css?v=21">
 </head>
 <body data-page="privacy">
   <a class="skip-link" href="#page">Skip to content</a>
@@ -45,8 +45,8 @@
       <nav class="nav" aria-label="Primary">
         <a href="/#browse">Browse tools</a>
         <a href="/#showcase">Live Showcase</a>
+        <a href="/#compare">Compare (measured)</a>
         <a href="/#how-we-verify">How we verify</a>
-        <a href="/#sponsor">Sponsor</a>
       </nav>
       <div class="header-right">
         <span class="badge-version" title="Static site release">v1.2</span>
@@ -95,7 +95,13 @@
           <p>How it stays anonymous: each beacon carries a random id kept only in <code>localStorage</code> (<code>plainstack_sid</code>) so repeat visits within one day count once; it is replaced every day (Korean time) and is never linked across sites. Server-side, the logs keep day-by-day totals (counts per event, per listing, per search term) and that daily anonymous id — with no IP address, no cookie and nothing that identifies a person. You can opt out in one step: open the site once with <code>?qa=1</code> and this browser is excluded from every count (<code>?qa=0</code> clears it). Setting <code>ANALYTICS: null</code> in <code>config.js</code> switches the counter off entirely.</p>
 
           <h2>What is stored when you submit a tool</h2>
-          <p><code>+ Submit free</code> sends only the public listing details you type: tool name, website or repo URL, category, description and optional tags (plus a hidden honeypot field that must stay empty). Along with the listing we keep a short one-way hash of your IP address (not the address itself) to enforce rate limits and review submissions within 24 hours. Published listings are public and appear in the directory and in <code>extra-tools.json</code>.</p>
+          <p><code>+ Submit free</code> sends only the public listing details you type: tool name, website or repo URL, category, description and optional tags (plus a hidden honeypot field that must stay empty). Along with the listing we keep a short one-way hash of your IP address (not the address itself) to enforce rate limits and review submissions. A submission is saved as <code>pending</code> and listed only when our automatic live probe passes (the web page answers HTTP 200, or a remote MCP endpoint answers <code>initialize</code> + <code>tools/list</code>) — it then appears in the directory and in <code>extra-tools.json</code> marked <code>auto_probed</code>. Tracking query parameters such as <code>?src=</code> or <code>utm_*</code> are stripped from the public URL. Published listings are public and appear in the directory and in <code>extra-tools.json</code>.</p>
+
+          <h2>What is stored when you join the waitlist</h2>
+          <p>The free waitlist for a 24/7 health check and verified badge (<code>#waitlist</code>, no payment, no card) sends the email address you type, an optional tool URL and an optional reason. These three values are stored privately on our own server (<code>data/plainstack_waitlist.json</code>) together with a one-way hash of your IP address for rate limits and a hashed withdraw token — and nothing else. They are never shown by any public endpoint: the public stats page exposes only the total number of sign-ups (<code>waitlist_count</code>). To leave the waitlist, use the one-time <code>id</code> and <code>withdraw_token</code> returned when you joined with <code>POST /api/plainstack/waitlist/withdraw</code>; that deletes the record from the file.</p>
+
+          <h2>Live verification probes</h2>
+          <p>Every listing carries a verification card measured by read-only public requests: a web listing is fetched with a plain HTTP GET, and a remote MCP endpoint is sent <code>initialize</code> then <code>tools/list</code>. We store only the measured result (HTTP status, response time, protocol version, tool count, a SHA-256 hash of the tools/list schema, auth type, last probe time and Plainstack's own 0–100 description score). No account, API key or personal data is involved, and no value we could not measure is filled in.</p>
 
           <h2>What stays in your browser</h2>
           <p>These browser-storage items are used for the site to work and to count usage anonymously; none is a cookie:</p>
@@ -143,6 +149,11 @@
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/contact">Contact</a>
+          <a href="/compare/best-free-mcp-servers-claude-desktop">Compare: Claude Desktop</a>
+          <a href="/compare/korean-playmcp-servers">Compare: Korea / PlayMCP</a>
+          <a href="/compare/no-code-mcp-servers">Compare: No-code</a>
+          <a href="/llms.txt">llms.txt (for AI)</a>
+          <a href="/#waitlist">Join the waitlist</a>
           <a href="https://glama.ai/mcp/connectors/io.github.Kinam80/plainstack" target="_blank" rel="noopener">Glama connector</a>
         </nav>
       </div>

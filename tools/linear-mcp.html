@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Linear MCP — Manage issues, projects, and cycles in Linear by chat | Plainstack">
   <meta name="twitter:description" content="Linear&#x27;s centrally hosted MCP server lets assistants find, create, and update issues, projects, and comments.">
   <meta name="twitter:image" content="https://plainstack.pages.dev/og-image-v1.2.png">
-  <link rel="stylesheet" href="../styles.css?v=19">
+  <link rel="stylesheet" href="../styles.css?v=21">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -89,8 +89,8 @@
       <nav class="nav" aria-label="Primary">
         <a href="../#browse">Browse tools</a>
         <a href="../#showcase">Live Showcase</a>
+        <a href="../#compare">Compare (measured)</a>
         <a href="../#how-we-verify">How we verify</a>
-        <a href="../#sponsor">Sponsor</a>
       </nav>
       <div class="header-right">
         <span class="badge-version" title="Static site release">v1.2</span>
@@ -116,7 +116,7 @@
             <span class="showcase-kicker">Tool page · Productivity &amp; Tasks</span>
             <h1>Linear MCP</h1>
             <p class="collection-lede">Manage issues, projects, and cycles in Linear by chat</p>
-            <div class="collection-meta"><span class="chip chip-verified" title="Official link returned HTTP 200 on 2027-01-01"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified</span><span class="chip chip-nocode">No-Code</span><span class="chip chip-freemium">Freemium</span><span class="chip chip-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>~4 min</span><span class="chip chip-time">Last checked: 2027-01-01</span></div>
+            <div class="collection-meta"><span class="chip chip-verified" title="Official link returned HTTP 200 on 2027-01-01"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified</span><span class="chip chip-nocode">No-Code</span><span class="chip chip-freemium">Freemium</span><span class="chip chip-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>~4 min</span><span class="chip chip-verified" title="Live probe 2027-01-02 12:18 KST: web HTTP 200 · 195 ms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Verified · probed 2027-01-02</span><span class="chip chip-time">Last checked: 2027-01-01</span></div>
           </div>
         </div>
       </div>
@@ -134,6 +134,12 @@
             <p class="modal-section-label" style="margin-top:16px">Workflow tags</p><div class="card-tags"><span class="tag">Project Management</span><span class="tag">Issue Tracking</span><span class="tag">Tasks</span></div>
             <p class="modal-section-label" style="margin-top:16px">Compatible clients (as documented by the vendor)</p><div class="client-chips" style="margin-bottom:0"><span class="client-chip">Claude</span><span class="client-chip">Claude Code</span><span class="client-chip">Claude Desktop</span><span class="client-chip">ChatGPT</span><span class="client-chip">Cursor</span><span class="client-chip">VS Code</span><span class="client-chip">Windsurf</span><span class="client-chip">Zed</span><span class="client-chip">Codex</span></div>
           </div>
+        <div class="page-card tool-verification" id="verification">
+          <h2>Verification card — measured live by Plainstack</h2>
+          <p>Machine-readable for AI assistants: <a href="https://api.hancum.com/api/plainstack/verification.json">verification.json</a> · <a href="/llms.txt">/llms.txt</a>. Measured comparisons: <a href="/compare/best-free-mcp-servers-claude-desktop">Compare: Claude Desktop (free)</a> · <a href="/compare/korean-playmcp-servers">Compare: Korea / PlayMCP</a> · <a href="/compare/no-code-mcp-servers">Compare: No-code</a>.</p>
+          <dl class="fact-grid"><div class="fact"><dt>Verification status</dt><dd><strong>Verified</strong> (verified)</dd></div><div class="fact"><dt>Last probe</dt><dd>2027-01-02 12:18 KST — live, read-only</dd></div><div class="fact" style="grid-column:1/-1"><dt>Probe</dt><dd>web · HTTP 200 · 195 ms</dd></div><div class="fact"><dt>Tools in server (tools/list)</dt><dd>Not measured</dd></div><div class="fact" style="grid-column:1/-1"><dt>Tools schema SHA-256</dt><dd>Not measured (web listing)</dd></div><div class="fact"><dt>Auth</dt><dd>unknown (not measured for a web page)</dd></div><div class="fact" style="grid-column:1/-1"><dt>Namespace verified (official MCP Registry)</dt><dd>Not confirmed</dd></div><div class="fact" style="grid-column:1/-1"><dt>Description score</dt><dd>93/100 — Plainstack's own 6-axis score, not a third-party rating</dd></div><div class="fact"><dt>Source</dt><dd>curated</dd></div><div class="fact" style="grid-column:1/-1"><dt>Verification note</dt><dd>Web page answered HTTP 200</dd></div></dl>
+          <p class="note">Probe method: a web listing is fetched with a browser-style GET (HTTP 200 = pass); a remote MCP endpoint is sent <code>initialize</code> then <code>tools/list</code> (protocol 2025-06-18). Values that could not be measured are marked N/A or Not measured. desc_score is Plainstack's own 6-axis heuristic — not a third-party rating.</p>
+        </div>
 
         <div class="page-card">
           <h2>“Listed on Plainstack” badge</h2>
@@ -154,7 +160,7 @@
             <h2>List your own tool</h2>
             <p>Plainstack lists 74 hand-checked AI skills and MCP servers. A free listing takes about 3 minutes — no account, no card.</p>
             <a class="btn btn-primary" href="../#submit-free">+ Submit free</a>
-            <a class="btn btn-outline" href="../#featured">Get Featured — $49/mo</a>
+            <a class="btn btn-outline" href="../#waitlist" data-open-waitlist>Want 24/7 health check &amp; verified badge? Join the waitlist — free</a>
             <a class="btn btn-outline" href="../#browse">Browse all 74 tools</a>
           </div>
           <div class="page-card tool-related"><h2>More in Productivity &amp; Tasks</h2><ul class="tool-related-list"><li><a href="../tools/notion-mcp">Notion MCP<span>Search, read, and edit Notion pages from your AI assistant</span></a></li><li><a href="../tools/asana-mcp">Asana MCP<span>Turn conversations into Asana tasks and project updates</span></a></li><li><a href="../tools/todoist-mcp">Todoist MCP<span>Capture and manage Todoist tasks from any AI client</span></a></li><li><a href="../tools/obsidian-mcp">Obsidian MCP<span>Search and edit your local Obsidian vault with AI</span></a></li><li><a href="../tools/jira-atlassian-mcp">Jira &amp; Confluence MCP<span>Search, read, and update Jira and Confluence from chat</span></a></li><li><a href="../tools/monday-com-mcp">monday.com MCP<span>Read and write monday.com boards, items, and columns from AI…</span></a></li></ul></div>
@@ -184,11 +190,19 @@
           <a href="../#browse">Browse tools</a>
           <a href="../#showcase">Live Showcase</a>
           <a href="../#how-we-verify">How we verify</a>
+          <a href="/compare/best-free-mcp-servers-claude-desktop">Compare: Claude Desktop</a>
+          <a href="/compare/korean-playmcp-servers">Compare: Korea / PlayMCP</a>
+          <a href="/compare/no-code-mcp-servers">Compare: No-code</a>
+          <a href="/llms.txt">llms.txt (for AI)</a>
+          <a href="../#waitlist">Join the waitlist</a>
           <a href="/about">About</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
           <a href="/contact">Contact</a>
           <a href="https://glama.ai/mcp/connectors/io.github.Kinam80/plainstack" target="_blank" rel="noopener">Glama connector</a>
+          <!-- Optional paid placements — kept, demoted to the footer during the 14-day experiment -->
+          <a href="../#featured">Featured ($49/mo)</a>
+          <a href="../#sponsor">Sponsor ($299/mo)</a>
         </nav>
       </div>
       <div class="footer-fine">

@@ -269,6 +269,91 @@
     return '<span class="card-logo"><img src="logos/' + encodeURIComponent(t.id) + '.svg" alt="" width="36" height="36" loading="lazy" decoding="async" data-logo="' + esc(t.id) + '"><span class="logo-letter" aria-hidden="true">' + esc(monogram(t.name)) + '</span></span>';
   }
 
+  /* ---------------- v21 verification card (live probe by Plainstack) ----------------
+     Loaded from CFG.VERIFICATION_API (public, no personal data). Every entry shows:
+     verification_status, last_probe_at, probe {http_status, latency_ms, protocol_version},
+     tool_count, tools_schema_sha256, auth, namespace_verified, desc_score (Plainstack's
+     own 0-100 score), source. Missing values stay missing (never guessed). */
+  var verificationMap = {};
+  var verificationState = { configured: false, status: "off", count: 0, error: null, generated_at: "" };
+  var V_STATUS_LABEL = { verified: "Verified", auto_probed: "Verified (auto-probed)", pending: "Pending re-check" };
+
+  function vShortTime(iso) {
+    var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(String(iso || ""));
+    return m ? m[1] + " " + m[2] + " KST" : String(iso || "Not measured");
+  }
+  function vCardFor(t) { return t && t.verification && typeof t.verification === "object" ? t.verification : null; }
+  function vStatusLabel(status) { return V_STATUS_LABEL[status] || String(status || "pending"); }
+  function vChipHTML(v) {
+    if (!v) return "";
+    var status = v.verification_status || "pending";
+    var probe = v.probe || {};
+    var ok = status === "verified" || status === "auto_probed";
+    var label = (ok ? ICON_CHECK + vStatusLabel(status) : vStatusLabel(status)) + " · probed " + esc(vShortTime(v.last_probe_at).split(" ")[0]);
+    var tip = "Live probe " + vShortTime(v.last_probe_at) + " · " + (probe.kind || "web") + " · HTTP " + (probe.http_status == null ? "N/A" : probe.http_status) + " · " + (probe.latency_ms == null ? "N/A" : probe.latency_ms + " ms");
+    return '<span class="chip ' + (ok ? "chip-verified" : "chip-time") + '" title="' + esc(tip) + '">' + label + '</span>';
+  }
+  function vLineHTML(v) {
+    if (!v) return "";
+    var probe = v.probe || {};
+    var bits = [];
+    if (probe.http_status != null) bits.push("HTTP " + esc(probe.http_status));
+    if (probe.latency_ms != null) bits.push(esc(probe.latency_ms) + " ms");
+    if (v.tool_count != null) bits.push(esc(v.tool_count) + " tools");
+    if (v.desc_score != null) bits.push("desc " + esc(v.desc_score) + "/100");
+    return '<div class="card-verify" title="Plainstack live probe — desc_score is Plainstack\'s own 0-100 score, not a third-party rating">' + bits.join(" · ") + '</div>';
+  }
+  function verificationRowsHTML(v) {
+    if (!v) return "";
+    var probe = v.probe || {};
+    var rows = [];
+    rows.push(["Verification status", vStatusLabel(v.verification_status) + " (" + esc(v.verification_status || "pending") + ")"]);
+    rows.push(["Last probe", esc(vShortTime(v.last_probe_at)) + " — live, read-only"]);
+    rows.push(["Probe", esc(probe.kind || "web") + " · HTTP " + (probe.http_status == null ? "N/A" : esc(probe.http_status)) + " · " + (probe.latency_ms == null ? "N/A" : esc(probe.latency_ms) + " ms") + (probe.protocol_version ? " · protocol " + esc(probe.protocol_version) : "")]);
+    rows.push(["Tools in server (tools/list)", v.tool_count == null ? "Not measured" : esc(v.tool_count)]);
+    rows.push(["Tools schema SHA-256", v.tools_schema_sha256 ? '<code title="' + esc(v.tools_schema_sha256) + '">' + esc(String(v.tools_schema_sha256).slice(0, 16)) + '…</code>' : "Not measured (web listing)"]);
+    rows.push(["Auth", esc(v.auth || "unknown") + (v.auth === "unknown" ? " (not measured for a web page)" : "")]);
+    rows.push(["Namespace verified (official MCP Registry)", v.namespace_verified ? "Yes" : "Not confirmed"]);
+    rows.push(["Description score", (v.desc_score == null ? "N/A" : esc(v.desc_score) + "/100") + " — Plainstack's own 6-axis score, not a third-party rating"]);
+    rows.push(["Source", esc(v.source || "")]);
+    if (v.note) rows.push(["Verification note", esc(v.note)]);
+    return rows.map(function (r) {
+      var wide = /score|SHA-256|Probe|Namespace|note/.test(r[0]) ? ' style="grid-column:1/-1"' : "";
+      return '<div class="fact"' + wide + '><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+    }).join("");
+  }
+  function attachVerification(tool) {
+    var v = verificationMap[tool.id] || verificationMap[String(tool.id).toLowerCase()];
+    if (v && typeof v === "object") tool.verification = v;
+    return tool;
+  }
+  function fetchJsonWithTimeout(url, timeoutMs) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs);
+    return fetch(url, { cache: "no-store", credentials: "omit", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; } return r.json(); })
+      .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function loadVerification() {
+    var api = (typeof CFG.VERIFICATION_API === "string") ? CFG.VERIFICATION_API.trim() : "";
+    if (!isConfigured(api)) { verificationState.configured = false; verificationState.status = "off"; return Promise.resolve(verificationState); }
+    verificationState.configured = true;
+    var timeoutMs = Math.max(500, parseInt(CFG.VERIFICATION_TIMEOUT_MS, 10) || 6000);
+    return fetchJsonWithTimeout(api, timeoutMs).then(function (j) {
+      var map = (j && j.tools && typeof j.tools === "object") ? j.tools : {};
+      verificationMap = map;
+      var n = 0;
+      tools.forEach(function (t) { attachVerification(t); var v = vCardFor(t); if (v) n++; });
+      verificationState.status = "live"; verificationState.count = n; verificationState.generated_at = (j && j.generated_at) || ""; verificationState.error = null;
+      if (toolsLoaded) { renderShowcase(); render(); }
+      return verificationState;
+    }).catch(function (err) {
+      verificationState.status = "fallback"; verificationState.error = String((err && err.message) || err);
+      console.warn("[Plainstack] verification.json unavailable — cards show listing facts only (" + verificationState.error + ")");
+      return verificationState;
+    });
+  }
+
   function cardHTML(t, opts) {
     opts = opts || {};
     /* v19 — a workflow tag that only repeats the difficulty/pricing chip (no-code, low-code) is not shown twice */
@@ -288,6 +373,8 @@
     var badges = t._extra
       ? '<span class="chip chip-new" title="' + esc(t.source === "community" ? "Community listing submitted by its maker through + Submit free on " + t.last_verified : "New listing added from the Plainstack intake on " + t.last_verified) + '">✦ New</span>'
       : '<span class="chip chip-verified" title="' + esc((t.mcp_endpoint ? "MCP endpoint answered initialize + tools/list over POST (HTTP " + t.verified_http_status + ")" : "Official link returned HTTP " + t.verified_http_status) + " on " + t.last_verified) + '">' + ICON_CHECK + 'Verified</span>';
+    var vcard = vCardFor(t);
+    if (vcard) badges += vChipHTML(vcard);
     if (t._extra && t.source === "community") badges += '<span class="chip chip-community" title="Submitted by its maker through + Submit free">Community</span>';
     if (t.showcase_badge) badges += '<span class="chip chip-showcase">★ ' + esc(t.showcase_badge) + '</span>';
     if (t.case_study) badges += '<span class="chip chip-casestudy">Case Study</span>';
@@ -308,6 +395,7 @@
           '<div class="card-badges">' + badges + '</div>' +
         '</div>' +
         '<p class="card-tagline">' + esc(t.tagline) + '</p>' +
+        vLineHTML(vcard) +
         (opts.showcase ? showcaseToolsHTML(t) : '') +
         (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
         (foot ? '<div class="card-foot">' + foot + '</div>' : '') +
@@ -423,7 +511,9 @@
     var url = (typeof CFG.CHECKOUT_URL_FEATURED === "string") ? CFG.CHECKOUT_URL_FEATURED.trim() : "";
     var on = isConfigured(url);
     var price = (CFG.PRICES && CFG.PRICES.FEATURED_LAUNCH) || 49;
-    [["#detailUpsell", "#detailUpsellLink", "detail"], ["#fsUpsell", "#fsUpsellLink", "free_success"]].forEach(function (pair) {
+    /* v21 — paid upsell is demoted to the footer; the detail modal now points at the free waitlist
+       (#detailUpsell / [data-open-waitlist]). Only the free-submit success note keeps a small paid link. */
+    [["#fsUpsell", "#fsUpsellLink", "free_success"]].forEach(function (pair) {
       var box = $(pair[0]), link = $(pair[1]);
       if (!box || !link) return;
       if (!on) { box.hidden = true; return; }
@@ -474,6 +564,7 @@
     if (which === "free") return $("#freeSubmitBackdrop");
     if (which === "submit") return $("#submitBackdrop");
     if (which === "sponsor") return $("#sponsorBackdrop");
+    if (which === "waitlist") return $("#waitlistBackdrop");
     return null;
   }
   function modalFor(which) {
@@ -481,6 +572,7 @@
     if (which === "free") return $("#freeSubmitModal");
     if (which === "submit") return $("#submitModal");
     if (which === "sponsor") return $("#sponsorModal");
+    if (which === "waitlist") return $("#waitlistModal");
     return null;
   }
   function closeTargetFor(which) {
@@ -488,6 +580,7 @@
     if (which === "free") return $("#freeSubmitClose");
     if (which === "submit") return $("#submitClose");
     if (which === "sponsor") return $("#sponsorClose");
+    if (which === "waitlist") return $("#waitlistClose");
     return null;
   }
 
@@ -511,7 +604,7 @@
     backdrop.classList.remove("open");
     backdrop.setAttribute("aria-hidden", "true");
     document.body.classList.remove("no-scroll");
-    if ((which === "detail" || which === "sponsor" || which === "free") && window.location.hash && (which === "detail" || window.location.hash === "#sponsor" || window.location.hash === "#submit-free")) {
+    if ((which === "detail" || which === "sponsor" || which === "free" || which === "waitlist") && window.location.hash && (which === "detail" || window.location.hash === "#sponsor" || window.location.hash === "#submit-free" || window.location.hash === "#waitlist")) {
       try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
     }
     activeModal = null;
@@ -575,7 +668,21 @@
     if (t.showcase_badge) chips += '<span class="chip chip-showcase">★ ' + esc(t.showcase_badge) + '</span>';
     if (t.case_study) chips += '<span class="chip chip-casestudy">Verified Case Study</span>';
     if (t.affiliate_url) chips += '<span class="chip chip-affiliate">Affiliate</span>';
+    var detailV = vCardFor(t);
+    if (detailV) chips += vChipHTML(detailV);
     $("#detailChips").innerHTML = chips;
+
+    /* Verification card box (v21) — hidden when this listing has no card yet */
+    var vBox = $("#detailVerificationCard");
+    if (vBox) {
+      if (detailV) {
+        vBox.hidden = false;
+        var vGrid = $("#detailVerificationGrid");
+        if (vGrid) vGrid.innerHTML = verificationRowsHTML(detailV);
+      } else {
+        vBox.hidden = true;
+      }
+    }
 
     /* Live Showcase box (hidden for regular listings) */
     var box = $("#detailShowcase");
@@ -661,11 +768,10 @@
         badgeRow.hidden = true;
       }
     }
-    /* Small upsell link under the badge row (hidden for tools that already are Featured) */
+    /* v21 — the paid upsell moved to the footer; the modal now points at the free waitlist */
     var detailUpsell = $("#detailUpsell");
     if (detailUpsell) {
-      var canUpsell = !t.featured && isConfigured(CFG.CHECKOUT_URL_FEATURED);
-      detailUpsell.hidden = !canUpsell;
+      detailUpsell.hidden = !isConfigured(CFG.WAITLIST_API);
     }
 
     renderInstall(t);
@@ -1094,6 +1200,79 @@
   }
 
   /* ---------------- Wiring ---------------- */
+  /* ================================================================
+     v21 — Verification & monitoring waitlist (free, no payment)
+     POST CFG.WAITLIST_API {email, tool_url?, reason?} → data/plainstack_waitlist.json
+     The public API never returns other people's data; only the total shows in stats.
+     ================================================================ */
+  var waitlist = { submitting: false, last: null };
+  function wlShowError(msg) { var el = $("#wlError"); if (el) { el.textContent = msg || ""; el.classList.toggle("show", !!msg); } }
+  function waitlistReady() {
+    var api = (typeof CFG.WAITLIST_API === "string") ? CFG.WAITLIST_API.trim() : "";
+    return isConfigured(api) ? api : "";
+  }
+  function openWaitlist() {
+    var form = $("#waitlistForm"), success = $("#waitlistSuccess");
+    if (!form || !waitlistReady()) { toast("The waitlist is not available right now"); return; }
+    form.hidden = false; success.hidden = true;
+    wlShowError("");
+    openModal("waitlist");
+    track("waitlist_open", {});
+    setTimeout(function () { try { $("#wlEmail").focus(); } catch (e) {} }, 40);
+  }
+  function submitWaitlistForm(e) {
+    e.preventDefault();
+    if (waitlist.submitting) return;
+    var api = waitlistReady();
+    if (!api) return;
+    var email = ($("#wlEmail").value || "").trim();
+    var toolUrl = ($("#wlToolUrl").value || "").trim();
+    var reason = ($("#wlReason").value || "").trim();
+    var hp = ($("#wlHp").value || "").trim();
+    wlShowError("");
+    if (!validEmail(email)) { wlShowError("Enter a valid email address."); try { $("#wlEmail").focus(); } catch (err) {} return; }
+    if (toolUrl && !/^https:\/\/\S+$/i.test(toolUrl)) { wlShowError("The tool URL must start with https://"); try { $("#wlToolUrl").focus(); } catch (err) {} return; }
+    var btn = $("#waitlistBtn");
+    waitlist.submitting = true;
+    if (btn) { btn.disabled = true; btn.textContent = "Joining…"; }
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, Math.max(1000, parseInt(CFG.WAITLIST_TIMEOUT_MS, 10) || 10000));
+    fetch(api, {
+      method: "POST", credentials: "omit",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, tool_url: toolUrl, reason: reason, hp_field: hp }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+    }).then(function (res) {
+      clearTimeout(timer);
+      waitlist.submitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Join the waitlist — free"; }
+      if (!res.ok || !res.body || res.body.ok !== true) {
+        wlShowError((res.body && res.body.message) || "Something went wrong. Please try again in a moment.");
+        return;
+      }
+      waitlist.last = res.body;
+      var form = $("#waitlistForm"), success = $("#waitlistSuccess");
+      form.hidden = true; success.hidden = false;
+      var title = $("#wlSuccessTitle"), lede = $("#wlSuccessLede");
+      if (res.body.status === "already_joined") {
+        if (title) title.textContent = "You are already on the list";
+        if (lede) lede.textContent = "This email is already on the waitlist. No payment was taken — nothing else to do.";
+      } else {
+        if (title) title.textContent = "You are on the waitlist";
+        if (lede) lede.textContent = res.body.message || "No payment was taken — we will email you when the 24/7 health check and verified badge open.";
+      }
+      track("waitlist_done", { status: res.body.status || "joined" });
+    }).catch(function (err) {
+      clearTimeout(timer);
+      waitlist.submitting = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Join the waitlist — free"; }
+      wlShowError("Could not reach the waitlist right now. Please try again in a moment.");
+      console.warn("[Plainstack] waitlist failed (" + ((err && err.message) || err) + ")");
+    });
+  }
+
   function wire() {
     // Search
     var search = $("#searchInput");
@@ -1254,6 +1433,8 @@
       if (sponsorOpener) { openModal("sponsor"); track("sponsor_modal_open", {}); return; }
       var freeOpener = e.target.closest("[data-open-free-submit]");
       if (freeOpener) { openFreeSubmit(); return; }
+      var wlOpener = e.target.closest("[data-open-waitlist]");
+      if (wlOpener) { e.preventDefault(); openWaitlist(); return; }
       var opener = e.target.closest("[data-open-submit]");
       if (opener) {
         if (opener.getAttribute("data-open-submit") === "featured") {
@@ -1352,6 +1533,10 @@
     $("#freeSubmitClose").addEventListener("click", closeModal);
     $("#submitClose").addEventListener("click", closeModal);
     $("#sponsorClose").addEventListener("click", closeModal);
+    if ($("#waitlistClose")) $("#waitlistClose").addEventListener("click", closeModal);
+    if ($("#wlDoneBtn")) $("#wlDoneBtn").addEventListener("click", closeModal);
+    if ($("#waitlistForm")) $("#waitlistForm").addEventListener("submit", submitWaitlistForm);
+    $$("[data-close-waitlist]").forEach(function (b) { b.addEventListener("click", closeModal); });
     $$(".modal-backdrop").forEach(function (b) {
       b.addEventListener("mousedown", function (e) { if (e.target === b) closeModal(); });
     });
@@ -1996,6 +2181,15 @@
     merge: mergeExtraTools,
     normalize: normalizeExtraTool
   };
+  window.__plainstackVerification = {
+    state: function () { return Object.assign({}, verificationState); },
+    load: loadVerification,
+    cards: function () { return verificationMap; }
+  };
+  window.__plainstackWaitlist = {
+    open: openWaitlist,
+    state: function () { return Object.assign({}, waitlist); }
+  };
 
   function init() {
     wire();
@@ -2004,6 +2198,7 @@
     if (window.location.hash === "#sponsor") { openModal("sponsor"); track("sponsor_modal_open", {}); }
     else if (window.location.hash === "#submit-free") openFreeSubmit();
     else if (window.location.hash === "#featured") { selectTab("featured"); openModal("submit"); }
+    else if (window.location.hash === "#waitlist") openWaitlist();
     loadPlacements();
     fetch("data/tools.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
@@ -2022,8 +2217,11 @@
           var id = window.location.hash.slice(6);
           if (byId[id]) openDetail(id, false);
         }
-        /* extras load after the static directory is on screen — never blocks or breaks it */
-        try { loadExtraTools(); }
+        /* extras load after the static directory is on screen — never blocks or breaks it;
+           v21 verification cards load right after and re-render with the live probe facts */
+        try {
+          loadExtraTools().then(function () { return loadVerification(); }).catch(function () {});
+        }
         catch (e) { console.warn("[Plainstack] extra-tools loader skipped (" + e + ")"); }
       })
       .catch(function () {
